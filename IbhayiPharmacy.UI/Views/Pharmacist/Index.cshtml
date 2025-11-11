@@ -1,0 +1,1132 @@
+﻿@model IbhayiPharmacy.Controllers.PharmacistDashboardViewModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+    <!-- Your other meta tags, title, etc. -->
+    <!-- Include the security script -->
+    <script src="~/js/security.js" asp-append-version="true"></script>
+    <title>Pharmacist Dashboard - Ibhayi Pharmacy</title>
+    <link rel="icon" type="image/png" href="~/images/pharmacy-sign.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/Pharmacist/index.css" asp-append-version="true" />
+
+    <style>
+        /* Your existing CSS styles remain the same */
+        /* Main layout */
+        body {
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Blue Top Header */
+        .top-header {
+            background-color: #0066cc;
+            color: white;
+            padding: 15px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            z-index: 999;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .welcome-content h2 {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .welcome-content p {
+            opacity: 0.9;
+            margin-bottom: 0;
+        }
+
+        /* Enhanced Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 4px solid #0066cc;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            }
+
+            .stat-card.success {
+                border-left-color: #28a745;
+            }
+
+            .stat-card.warning {
+                border-left-color: #ffc107;
+            }
+
+            .stat-card.info {
+                border-left-color: #17a2b8;
+            }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+            background: #0066cc;
+        }
+
+            .stat-icon.success {
+                background: #28a745;
+            }
+
+            .stat-icon.warning {
+                background: #ffc107;
+            }
+
+            .stat-icon.info {
+                background: #17a2b8;
+            }
+
+        .trend {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+            .trend.up {
+                color: #28a745;
+            }
+
+            .trend.down {
+                color: #dc3545;
+            }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Quick Actions */
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px 15px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+            .action-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+                border-color: #0066cc;
+                color: inherit;
+                text-decoration: none;
+            }
+
+        .action-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: #0066cc;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin: 0 auto 12px;
+        }
+
+            .action-icon.success {
+                background: #28a745;
+            }
+
+            .action-icon.warning {
+                background: #ffc107;
+            }
+
+            .action-icon.info {
+                background: #17a2b8;
+            }
+
+        .action-label {
+            font-weight: 600;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        /* Main content */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            margin-top: 60px;
+            transition: margin-left 0.3s;
+            flex: 1;
+        }
+
+        .sidebar.collapsed + .main-content {
+            margin-left: 60px;
+            padding: 30px;
+            margin-top: 60px;
+            transition: margin-left 0.3s;
+        }
+
+        /* Footer Styles */
+        .footer {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+            margin-top: auto;
+            margin-left: 250px;
+            transition: margin-left 0.3s;
+        }
+
+        .sidebar.collapsed ~ .footer {
+            margin-left: 60px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+
+            .footer-links a {
+                color: #bdc3c7;
+                text-decoration: none;
+                transition: color 0.3s;
+            }
+
+                .footer-links a:hover {
+                    color: white;
+                }
+
+        .footer-copyright {
+            color: #95a5a6;
+            font-size: 14px;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #0066cc;
+            border-radius: 4px;
+        }
+
+        /* Badges */
+        .badge-pill {
+            padding: 5px 10px;
+            font-weight: 500;
+        }
+
+        /* Action buttons */
+        .btn-action {
+            padding: 5px 10px;
+            font-size: 0.85rem;
+            border-radius: 5px;
+        }
+
+        /* Prescription status colors */
+        .status-ordered {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-ready {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-processing {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+
+        .status-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        /* Pagination styles */
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .pagination-info {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        /* Quick Links Header */
+        .quick-links-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px 10px 0 0;
+            margin-bottom: 0;
+        }
+
+        .quick-links-container {
+            background: white;
+            border-radius: 0 0 10px 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+        }
+        /* Override default yellow warning colors for logout modal */
+        .modal-security .modal-header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #6f42c1 100%);
+            color: #fff !important;
+            border-bottom: none;
+        }
+
+        .modal-security .btn-security {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            color: #fff;
+            border: none;
+            transition: 0.3s ease-in-out;
+        }
+
+            .modal-security .btn-security:hover {
+                background: linear-gradient(135deg, #6610f2 0%, #007bff 100%);
+                transform: translateY(-1px);
+            }
+
+        /* Adjust alert color to fit the blue theme */
+        .security-alert {
+            border-left: 4px solid #6f42c1;
+            background-color: #eef3ff;
+            border-radius: 8px;
+        }
+
+
+        /* Navigation blocked toast/message */
+        .navigation-blocked-message {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        /* Security modal enhancements */
+        .modal-security .modal-header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #6f42c1 100%); /* blue → purple */
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .modal-security .modal-body {
+            background-color: #f8f9fb;
+            color: #333;
+        }
+
+        /* Security warning badges */
+        .security-badge {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Secure session indicators */
+        .session-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.5rem;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Active session = glowing blue */
+        .session-active {
+            background-color: #17a2b8;
+            box-shadow: 0 0 10px rgba(23, 162, 184, 0.8);
+            animation: pulse-blue 2s infinite;
+        }
+
+        /* Inactive session = greyed out */
+        .session-inactive {
+            background-color: #6c757d;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="top-header">
+        <div class="d-flex align-items-center">
+            <h5 class="mb-0"><i class="fas fa-prescription-bottle-alt me-2"></i> Pharmacist Dashboard</h5>
+        </div>
+        <!-- Pharmacist Info Dropdown -->
+        <div class="dropdown">
+            <button class="btn btn-outline-light dropdown-toggle d-flex align-items-center" type="button" id="pharmacistDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+               
+                <div class="user-info d-flex align-items-center">
+                    <i class="bi bi-person-circle user-icon me-1"></i>
+                    <span>@User.FindFirst("FullName")?.Value</span>
+                    <span class="ms-2 text-muted">(@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
+                </div>
+
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="pharmacistDropdown">
+                <li><a class="dropdown-item" asp-controller="Pharmacist" asp-action="Profile"><i class="fa-solid fa-user-gear me-2"></i>Profile</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                        <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Sidebar Toggle Button -->
+    <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar Panel -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-clinic-medical"></i> Ibhayi Pharmacy</h4>
+            <p>Prescription Management</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a asp-controller="Pharmacist" asp-action="Index" class="active"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+            <li><a asp-controller="Dispense" asp-action="Dispense"><i class="fas fa-prescription-bottle-alt"></i> <span>Dispense</span></a></li>
+            <li><a asp-controller="Pharmacist" asp-action="WalkIns"><i class="fas fa-walking"></i> <span>Walk-in</span></a></li>
+            <li><a asp-controller="Pharmacist" asp-action="Prescription"><i class="fas fa-file-prescription"></i> <span>Prescriptions</span></a></li>
+            <li><a asp-controller="Pharmacist" asp-action="Report"><i class="fas fa-chart-bar"></i> <span>Reports</span></a></li>
+            <li><hr></li>
+            <li><a asp-controller="Pharmacist" asp-action="Profile"><i class="fas fa-user-cog"></i> <span>Profile</span></a></li>
+            <li>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="welcome-content">
+                    <h2>Welcome back, @Model.UserFullName!</h2>
+                    <p>Here's your pharmacy overview for today</p>
+                </div>
+                <div class="current-time">
+                    <i class="fas fa-clock me-2"></i>
+                    <span id="currentDateTime">Loading...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards - Connected to Backend -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value" id="todaysPrescriptions">@(Model.DashboardStats?.TodaysPrescriptions ?? 0)</div>
+                        <div class="stat-label">Today's Prescriptions</div>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-file-prescription"></i>
+                    </div>
+                </div>
+                <div class="trend up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>Based on today's date</span>
+                </div>
+            </div>
+
+            <div class="stat-card success">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value" id="todaysWalkIn">@(Model.DashboardStats?.TodaysWalkIn ?? 0)</div>
+                        <div class="stat-label">Today's Walk-in</div>
+                    </div>
+                    <div class="stat-icon success">
+                        <i class="fas fa-walking"></i>
+                    </div>
+                </div>
+                <div class="trend up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>Walk-in customers today</span>
+                </div>
+            </div>
+
+            <div class="stat-card warning">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value" id="orderedPrescriptions">@(Model.DashboardStats?.OrderedPrescriptions ?? 0)</div>
+                        <div class="stat-label">Ordered Prescriptions</div>
+                    </div>
+                    <div class="stat-icon warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+                <div class="trend down">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>Awaiting processing</span>
+                </div>
+            </div>
+
+            <div class="stat-card info">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-value" id="readyPrescriptions">@(Model.DashboardStats?.ReadyPrescriptions ?? 0)</div>
+                        <div class="stat-label">Ready Prescriptions</div>
+                    </div>
+                    <div class="stat-icon info">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+                <div class="trend up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>Ready for collection</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Active Prescriptions Table - Connected to Backend -->
+            <div class="col-lg-8 mb-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-file-prescription me-2"></i> Active Prescriptions</h5>
+                        <span class="badge bg-light text-dark" id="prescriptionCount">@(Model.ActivePrescriptions?.Count() ?? 0) prescriptions</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Prescription #</th>
+                                        <th>Patient</th>
+                                        <th>Doctor</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="prescriptionsTableBody">
+                                    @if (Model.ActivePrescriptions != null && Model.ActivePrescriptions.Any())
+                                    {
+                                        @foreach (var prescription in Model.ActivePrescriptions)
+                                        {
+                                            <tr>
+                                                <td>@prescription.PrescriptionNumber</td>
+                                                <td>@prescription.PatientName</td>
+                                                <td>@prescription.DoctorName</td>
+                                                <td>@prescription.FormattedDate</td>
+                                                <td>
+                                                    <span class="badge status-@prescription.Status.ToLower() badge-pill">
+                                                        @prescription.Status
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    @if (prescription.Status == "Ordered" || prescription.Status == "Pending")
+                                                    {
+                                                        <button class="btn btn-sm btn-primary btn-action" onclick="dispensePrescription('@prescription.PrescriptionNumber')">
+                                                            <i class="fas fa-check"></i> Dispense
+                                                        </button>
+                                                    }
+                                                    else if (prescription.Status == "Ready")
+                                                    {
+                                                        <button class="btn btn-sm btn-success btn-action" onclick="notifyPatient('@prescription.PrescriptionNumber')">
+                                                            <i class="fas fa-bell"></i> Notify
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button class="btn btn-sm btn-outline-secondary btn-action" disabled>
+                                                            <i class="fas fa-question"></i> N/A
+                                                        </button>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted py-4">
+                                                <i class="fas fa-inbox fa-2x mb-2"></i>
+                                                <p>No active prescriptions found</p>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination Controls -->
+                        <div class="pagination-container">
+                            <div class="pagination-info" id="paginationInfo">
+                                Showing 1-10 of <span id="totalRecords">@(Model.ActivePrescriptions?.Count() ?? 0)</span> records
+                            </div>
+                            <nav>
+                                <ul class="pagination pagination-sm" id="paginationControls">
+                                    <!-- Pagination will be generated by JavaScript -->
+                                </ul>
+                            </nav>
+                        </div>
+
+                        <a asp-controller="Pharmacist" asp-action="Prescription" class="btn btn-outline-primary btn-sm mt-3">
+                            <i class="fas fa-list me-1"></i> View All Prescriptions
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions with Header -->
+            <div class="col-lg-4 mb-4">
+                <div class="quick-links-container">
+                    <h5 class="quick-links-header">
+                        <i class="fas fa-bolt me-2"></i>Quick Links
+                    </h5>
+                    <div class="quick-actions-grid">
+                        <a asp-controller="Pharmacist" asp-action="WalkIns" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-prescription-bottle-alt"></i>
+                            </div>
+                            <div class="action-label">Walk-in Dispensing</div>
+                        </a>
+                        <a asp-controller="Pharmacist" asp-action="Prescription" class="action-card">
+                            <div class="action-icon success">
+                                <i class="fas fa-file-prescription"></i>
+                            </div>
+                            <div class="action-label">Manage Prescriptions</div>
+                        </a>
+                        <a asp-controller="Pharmacist" asp-action="Report" class="action-card">
+                            <div class="action-icon warning">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <div class="action-label">Generate Reports</div>
+                        </a>
+                        <a asp-controller="Pharmacist" asp-action="Profile" class="action-card">
+                            <div class="action-icon info">
+                                <i class="fas fa-user-cog"></i>
+                            </div>
+                            <div class="action-label">Profile Settings</div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Standard Logout Modal (updated for blue–purple theme) -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-security">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="logoutModalLabel">
+                        <i class="fas fa-shield-alt me-2"></i> Security Logout
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="fas fa-lock text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h5>Confirm Security Logout</h5>
+                    <div class="alert security-alert mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Security Notice:</strong> After logout, back navigation will be disabled.
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary btn-security" id="confirmLogoutBtn">
+                        <i class="fas fa-sign-out-alt me-1"></i> Secure Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-copyright">
+                <p class="mb-0">Copyright © 2025 Ibhayi Pharmacy. All rights reserved.</p>
+            </div>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Contact Support</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Store URLs for API calls
+        const urls = {
+            getDashboardStats: '@Url.Action("GetDashboardStats", "Pharmacist")',
+            getActivePrescriptions: '@Url.Action("GetActivePrescriptions", "Pharmacist")',
+            dispensePrescription: '@Url.Action("Dispense", "Dispense")',
+            notifyPatient: '/api/prescriptions/'
+        };
+
+        // Pagination variables
+        let currentPage = 1;
+        const rowsPerPage = 5;
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+   // ✅ Auto-detect base path (works locally and on server)
+    const isLocalhost = window.location.hostname.includes("localhost");
+    const basePath = isLocalhost ? '' : '/grp-04-10';
+
+    // ✅ Ensure login/logout/return URLs use correct base
+    const loginUrl = basePath + '@Url.Action("Login", "Home")';
+    const logoutUrl = basePath + '@Url.Action("Logout", "Home")';
+    const returnUrl = basePath + '@Url.Action("Index", "Home")';
+
+    // ✅ Custom configuration for this page
+    const customBlocker = new BackButtonBlocker({
+        loginUrl: loginUrl,
+        debug: true,
+        enabled: true
+    });
+    customBlocker.init();
+
+    // ✅ Fix logout handler with correct redirect target
+    document.getElementById('customLogoutBtn')?.addEventListener('click', function() {
+        SecurityUtils.submitLogout({
+            logoutUrl: logoutUrl,
+            returnUrl: returnUrl,
+            onSuccess: function() {
+                console.log('Custom logout successful');
+                // Force redirect to correct path (avoid double redirects)
+                window.location.href = returnUrl;
+            },
+            onError: function(error) {
+                console.error('Custom logout failed:', error);
+            }
+        });
+    });
+
+    // ✅ Optional: ensure the login redirect never drops basePath
+    if (window.location.pathname.startsWith('/Home/Login') && !isLocalhost && !window.location.pathname.startsWith('/grp-04-10')) {
+        const correctedUrl = '/grp-04-10' + window.location.pathname + window.location.search;
+        console.warn('Redirecting to corrected login path:', correctedUrl);
+        window.location.replace(correctedUrl);
+    }
+            // Update current date and time
+            function updateDateTime() {
+                const now = new Date();
+                const options = {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                };
+                document.getElementById('currentDateTime').textContent = now.toLocaleDateString('en-US', options);
+            }
+
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+
+            // Initialize pagination
+            setupPagination();
+
+            // Sidebar functionality
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const mainContent = document.getElementById('mainContent');
+
+            sidebarToggle.addEventListener('click', function () {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+
+                const icon = this.querySelector('i');
+                icon.classList.toggle('fa-bars');
+                icon.classList.toggle('fa-times');
+
+                localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+            });
+
+            // Check for saved preference
+            if (localStorage.getItem('sidebarCollapsed') === 'true') {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+                sidebarToggle.querySelector('i').classList.add('fa-bars');
+                sidebarToggle.querySelector('i').classList.remove('fa-times');
+            }
+
+            // Auto-collapse on mobile
+            function checkScreenSize() {
+                if (window.innerWidth <= 992) {
+                    sidebar.classList.add('collapsed');
+                    mainContent.classList.add('expanded');
+                    sidebarToggle.querySelector('i').classList.add('fa-bars');
+                    sidebarToggle.querySelector('i').classList.remove('fa-times');
+                } else {
+                    if (localStorage.getItem('sidebarCollapsed') !== 'true') {
+                        sidebar.classList.remove('collapsed');
+                        mainContent.classList.remove('expanded');
+                    }
+                }
+            }
+
+            checkScreenSize();
+            window.addEventListener('resize', checkScreenSize);
+
+            // Refresh data periodically (every 2 minutes)
+            setInterval(refreshDashboardData, 120000);
+        });
+
+        // Pagination setup
+        function setupPagination() {
+            const tableBody = document.getElementById('prescriptionsTableBody');
+            const rows = tableBody.querySelectorAll('tr');
+            const totalRecords = rows.length;
+
+            // Only show pagination if we have more records than rows per page
+            if (totalRecords > rowsPerPage) {
+                updatePaginationControls(totalRecords);
+                showPage(1);
+            } else {
+                document.getElementById('paginationControls').style.display = 'none';
+                updatePaginationInfo(1, totalRecords, totalRecords);
+            }
+        }
+
+        function updatePaginationControls(totalRecords) {
+            const totalPages = Math.ceil(totalRecords / rowsPerPage);
+            const paginationContainer = document.getElementById('paginationControls');
+
+            let paginationHTML = '';
+
+            // Previous button
+            paginationHTML += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" onclick="changePage(${currentPage - 1})">Previous</a>
+            </li>`;
+
+            // Page numbers
+            for (let i = 1; i <= totalPages; i++) {
+                paginationHTML += `<li class="page-item ${currentPage === i ? 'active' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${i})">${i}</a>
+                </li>`;
+            }
+
+            // Next button
+            paginationHTML += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" onclick="changePage(${currentPage + 1})">Next</a>
+            </li>`;
+
+            paginationContainer.innerHTML = paginationHTML;
+        }
+
+        function changePage(page) {
+            const tableBody = document.getElementById('prescriptionsTableBody');
+            const rows = tableBody.querySelectorAll('tr');
+            const totalRecords = rows.length;
+            const totalPages = Math.ceil(totalRecords / rowsPerPage);
+
+            if (page < 1 || page > totalPages) return;
+
+            currentPage = page;
+            showPage(page);
+            updatePaginationControls(totalRecords);
+        }
+
+        function showPage(page) {
+            const tableBody = document.getElementById('prescriptionsTableBody');
+            const rows = tableBody.querySelectorAll('tr');
+            const totalRecords = rows.length;
+
+            // Hide all rows
+            rows.forEach(row => row.style.display = 'none');
+
+            // Calculate start and end index
+            const startIndex = (page - 1) * rowsPerPage;
+            const endIndex = Math.min(startIndex + rowsPerPage, totalRecords);
+
+            // Show rows for current page
+            for (let i = startIndex; i < endIndex; i++) {
+                if (rows[i]) {
+                    rows[i].style.display = '';
+                }
+            }
+
+            // Update pagination info
+            updatePaginationInfo(page, startIndex + 1, endIndex, totalRecords);
+        }
+
+        function updatePaginationInfo(currentPage, start, end, total) {
+            const infoElement = document.getElementById('paginationInfo');
+            infoElement.innerHTML = `Showing ${start}-${end} of ${total} records`;
+        }
+
+        // Function to refresh dashboard data via AJAX
+        async function refreshDashboardData() {
+            try {
+                const response = await fetch(urls.getDashboardStats);
+                if (response.ok) {
+                    const stats = await response.json();
+
+                    // Update stats cards
+                    document.getElementById('todaysPrescriptions').textContent = stats.todaysPrescriptions || 0;
+                    document.getElementById('todaysWalkIn').textContent = stats.todaysWalkIn || 0;
+                    document.getElementById('orderedPrescriptions').textContent = stats.orderedPrescriptions || 0;
+                    document.getElementById('readyPrescriptions').textContent = stats.readyPrescriptions || 0;
+                }
+            } catch (error) {
+                console.error('Error refreshing dashboard stats:', error);
+            }
+
+            try {
+                const response = await fetch(urls.getActivePrescriptions);
+                if (response.ok) {
+                    const prescriptions = await response.json();
+                    updatePrescriptionsTable(prescriptions);
+                }
+            } catch (error) {
+                console.error('Error refreshing prescriptions:', error);
+            }
+        }
+
+        // Function to update prescriptions table with new data
+        function updatePrescriptionsTable(prescriptions) {
+            const tableBody = document.getElementById('prescriptionsTableBody');
+            const countElement = document.getElementById('prescriptionCount');
+
+            if (!prescriptions || prescriptions.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="fas fa-inbox fa-2x mb-2"></i>
+                            <p>No active prescriptions found</p>
+                        </td>
+                    </tr>
+                `;
+                countElement.textContent = '0 prescriptions';
+                document.getElementById('paginationControls').style.display = 'none';
+                document.getElementById('paginationInfo').textContent = 'Showing 0 records';
+                return;
+            }
+
+            // Update count
+            countElement.textContent = `${prescriptions.length} prescription${prescriptions.length !== 1 ? 's' : ''}`;
+
+            // Populate table
+            tableBody.innerHTML = prescriptions.map(prescription => `
+                <tr>
+                    <td>${prescription.prescriptionNumber}</td>
+                    <td>${prescription.patientName}</td>
+                    <td>${prescription.doctorName}</td>
+                    <td>${new Date(prescription.prescriptionDate).toLocaleDateString()}</td>
+                    <td>
+                        <span class="badge status-${prescription.status.toLowerCase()} badge-pill">
+                            ${prescription.status}
+                        </span>
+                    </td>
+                    <td>
+                        ${getActionButton(prescription.status, prescription.prescriptionNumber)}
+                    </td>
+                </tr>
+            `).join('');
+
+            // Reset pagination
+            currentPage = 1;
+            const totalRecords = prescriptions.length;
+
+            if (totalRecords > rowsPerPage) {
+                document.getElementById('paginationControls').style.display = 'flex';
+                updatePaginationControls(totalRecords);
+                showPage(1);
+            } else {
+                document.getElementById('paginationControls').style.display = 'none';
+                updatePaginationInfo(1, totalRecords, totalRecords);
+            }
+        }
+
+        // Helper function to determine action button based on status
+        function getActionButton(status, prescriptionNumber) {
+            switch(status.toLowerCase()) {
+                case 'ordered':
+                case 'pending':
+                    return `<button class="btn btn-sm btn-primary btn-action" onclick="dispensePrescription('${prescriptionNumber}')">
+                                <i class="fas fa-check"></i> Dispense
+                            </button>`;
+                case 'ready':
+                    return `<button class="btn btn-sm btn-success btn-action" onclick="notifyPatient('${prescriptionNumber}')">
+                                <i class="fas fa-bell"></i> Notify
+                            </button>`;
+                case 'processing':
+                    return `<button class="btn btn-sm btn-primary btn-action" disabled>
+                                <i class="fas fa-check"></i> Dispense
+                            </button>`;
+                default:
+                    return `<button class="btn btn-sm btn-outline-secondary btn-action" disabled>
+                                <i class="fas fa-question"></i> N/A
+                            </button>`;
+            }
+        }
+
+        // Action functions
+        function dispensePrescription(prescriptionNumber) {
+            console.log('Dispensing:', prescriptionNumber);
+            window.location.href = `${urls.dispensePrescription}?prescriptionNumber=${prescriptionNumber}`;
+        }
+
+        function notifyPatient(prescriptionNumber) {
+            console.log('Notifying for:', prescriptionNumber);
+            fetch(`${urls.notifyPatient}${prescriptionNumber}/notify`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('Patient notified successfully!');
+                } else {
+                    alert('Error notifying patient');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error notifying patient');
+            });
+        }
+
+        // Manual refresh function
+        function manualRefresh() {
+            const refreshBtn = document.getElementById('manualRefresh');
+            if (refreshBtn) {
+                refreshBtn.classList.add('fa-spin');
+                refreshDashboardData();
+                setTimeout(() => {
+                    refreshBtn.classList.remove('fa-spin');
+                }, 1000);
+            }
+        }
+             const sidebar = document.querySelector('.sidebar');
+        const toggleBtn = document.querySelector('.sidebar-toggle');
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('show');
+        });
+    </script>
+</body>
+</html>

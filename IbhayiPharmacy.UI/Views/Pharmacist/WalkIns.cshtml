@@ -1,0 +1,2213 @@
+﻿@model IbhayiPharmacy.Data.Models.Pharmacist.WalkInDispenseModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Walk-In Dispensing - Ibhayi Pharmacy</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+    <!-- Your other meta tags, title, etc. -->
+    <!-- Include the security script -->
+    <script src="~/js/security.js" asp-append-version="true"></script>
+    <link rel="icon" type="image/png" href="~/images/pharmacy-sign.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/Pharmacist/index.css" asp-append-version="true" />
+    <style>
+        /* Reuse all the previous CSS styles */
+        /* Add these additional styles for walk-in page */
+        .required-field::after {
+            content: " *";
+            color: red;
+        }
+
+        .customer-type-selector {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-check-input:checked {
+            background-color: #0066cc;
+            border-color: #0066cc;
+        }
+
+        .medication-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .schedule-badge {
+            font-size: 0.75rem;
+            padding: 3px 6px;
+            margin-left: 5px;
+        }
+
+        .schedule-0 {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .schedule-1 {
+            background-color: #fff3cd;
+            color: #664d03;
+        }
+
+        .schedule-2 {
+            background-color: #f8d7da;
+            color: #842029;
+        }
+        /* Main layout */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        /* Top Header */
+        .top-header {
+            background-color: #0066cc;
+            color: white;
+            padding: 15px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            z-index: 999;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        /* Sidebar styles */
+        .sidebar {
+            width: 250px;
+            height: calc(100vh - 60px);
+            background-color: #1a2e4d;
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 60px;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+            .sidebar.collapsed {
+                width: 60px;
+                overflow: hidden;
+            }
+
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar.collapsed .sidebar-header {
+            padding: 15px 5px;
+        }
+
+            .sidebar.collapsed .sidebar-header h4,
+            .sidebar.collapsed .sidebar-header p {
+                display: none;
+            }
+
+        .sidebar-menu {
+            padding: 0;
+            list-style: none;
+        }
+
+            .sidebar-menu li {
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            }
+
+            .sidebar-menu a {
+                color: rgba(255, 255, 255, 0.8);
+                padding: 12px 20px;
+                display: block;
+                text-decoration: none;
+                transition: all 0.3s;
+            }
+
+                .sidebar-menu a:hover,
+                .sidebar-menu a.active {
+                    color: white;
+                    background-color: #0066cc;
+                }
+
+            .sidebar-menu i {
+                margin-right: 10px;
+                width: 20px;
+                text-align: center;
+            }
+
+        .sidebar.collapsed .sidebar-menu span {
+            display: none;
+        }
+        /* Toggle button */
+        .sidebar-toggle {
+            position: fixed;
+            right: 20px;
+            top: 75px;
+            z-index: 1050;
+            background: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            border: none;
+            transition: all 0.3s;
+        }
+        /* Main content */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            margin-top: 60px;
+            transition: margin-left 0.3s;
+        }
+
+        .sidebar.collapsed ~ .main-content {
+            margin-left: 60px;
+            padding: 30px;
+            margin-top: 60px;
+            transition: margin-left 0.3s;
+        }
+        /* Dashboard cards */
+        .stat-card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            height: 100%;
+            border: none;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+            }
+
+            .stat-card .card-body {
+                padding: 20px;
+            }
+
+            .stat-card i {
+                font-size: 2rem;
+                margin-bottom: 15px;
+            }
+        /* Dispense form */
+        .dispense-form {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        /* Alert styles */
+        .alert-item {
+            border-left: 4px solid #dc3545;
+        }
+        /* Status badges */
+        .badge-pill {
+            padding: 5px 10px;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-ready {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-processing {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+        /* Document viewer panel */
+        .document-viewer {
+            position: fixed;
+            right: -600px;
+            top: 60px;
+            width: 520px;
+            height: calc(100vh - 60px);
+            background-color: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #ddd;
+        }
+
+            .document-viewer.open {
+                right: 0;
+            }
+
+        .main-content.with-document {
+            margin-right: 520px;
+            transition: all 0.3s ease;
+        }
+        /* Document toggle button */
+        .document-toggle {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 1050;
+            background: #0066cc;
+            color: white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+            .document-toggle:hover {
+                background: #0055aa;
+                transform: scale(1.1);
+            }
+
+        .document-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            background: #f8f9fa;
+        }
+
+        .document-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .document-toolbar {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+
+        .document-content {
+            flex: 1;
+            overflow: auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        .document-preview-container {
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            border: 1px solid #ddd;
+            background: #f8f8f8;
+            position: relative;
+        }
+
+        .document-preview {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transform-origin: top left;
+        }
+
+            .document-preview img {
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            }
+
+            .document-preview iframe {
+                width: 100%;
+                height: 100%;
+                border: none;
+            }
+
+        .document-preview-placeholder {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+            .document-preview-placeholder i {
+                font-size: 3rem;
+                margin-bottom: 15px;
+                color: #0066cc;
+            }
+        /* Resize handle */
+        .resize-handle {
+            position: absolute;
+            left: -5px;
+            top: 0;
+            bottom: 0;
+            width: 10px;
+            cursor: col-resize;
+            z-index: 1001;
+        }
+        /* Scanner styles */
+        .scanner-container {
+            width: 100%;
+            height: 300px;
+            background-color: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scanner-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .scanner-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0,0,0,0.5);
+            color: white;
+            flex-direction: column;
+        }
+
+        .scanner-active .scanner-overlay {
+            display: none;
+        }
+
+        .scanner-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+        /* Tab styles */
+        .nav-tabs .nav-link {
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: #6c757d;
+            font-weight: 500;
+            padding: 0.75rem 1.25rem;
+        }
+
+            .nav-tabs .nav-link.active {
+                color: #0066cc;
+                border-bottom-color: #0066cc;
+                background: transparent;
+            }
+
+            .nav-tabs .nav-link:hover {
+                border-color: transparent;
+                color: #0066cc;
+            }
+
+        .tab-content {
+            padding-top: 20px;
+        }
+
+        .is-invalid {
+            border-color: #dc3545;
+        }
+
+        .validation-error {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .schedule-badge {
+            font-size: 0.8em;
+            min-width: 24px;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .schedule-0 {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .schedule-1 {
+            background-color: #fd7e14;
+            color: white;
+        }
+
+        .schedule-2 {
+            background-color: #ffc107;
+            color: black;
+        }
+
+        .schedule-3 {
+            background-color: #20c997;
+            color: white;
+        }
+
+        .schedule-4 {
+            background-color: #0d6efd;
+            color: white;
+        }
+
+        .schedule-5 {
+            background-color: #6610f2;
+            color: white;
+        }
+
+        .schedule-6 {
+            background-color: #d63384;
+            color: white;
+        }
+        /* Modal styles */
+        .modal-content {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .modal-footer {
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+        /* Error alert styling */
+        .alert-danger ul {
+            margin-bottom: 0;
+        }
+        /* Add to your existing styles */
+        .x-small {
+            font-size: 0.75rem;
+        }
+
+        .dropdown-toggle::after {
+            margin-left: 0.5rem;
+        }
+
+        .dropdown-menu {
+            border: 0;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.15);
+        }
+
+        .dropdown-item {
+            border-radius: 8px;
+            margin: 2px 6px;
+            width: auto;
+        }
+
+            .dropdown-item:hover {
+                background-color: #f0f5ff;
+            }
+        /* Override default yellow warning colors for logout modal */
+        .modal-security .modal-header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #6f42c1 100%);
+            color: #fff !important;
+            border-bottom: none;
+        }
+
+        .modal-security .btn-security {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            color: #fff;
+            border: none;
+            transition: 0.3s ease-in-out;
+        }
+
+            .modal-security .btn-security:hover {
+                background: linear-gradient(135deg, #6610f2 0%, #007bff 100%);
+                transform: translateY(-1px);
+            }
+
+        /* Adjust alert color to fit the blue theme */
+        .security-alert {
+            border-left: 4px solid #6f42c1;
+            background-color: #eef3ff;
+            border-radius: 8px;
+        }
+
+
+        /* Navigation blocked toast/message */
+        .navigation-blocked-message {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        /* Security modal enhancements */
+        .modal-security .modal-header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #6f42c1 100%); /* blue → purple */
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .modal-security .modal-body {
+            background-color: #f8f9fb;
+            color: #333;
+        }
+
+        /* Security warning badges */
+        .security-badge {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Secure session indicators */
+        .session-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.5rem;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Active session = glowing blue */
+        .session-active {
+            background-color: #17a2b8;
+            box-shadow: 0 0 10px rgba(23, 162, 184, 0.8);
+            animation: pulse-blue 2s infinite;
+        }
+
+        /* Inactive session = greyed out */
+        .session-inactive {
+            background-color: #6c757d;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- ===== Header ===== -->
+<div class="top-header">
+    <div class="d-flex align-items-center gap-3">
+        @* <button id="toggleSidebar" class="btn btn-light btn-sm rounded-circle"><i class="fa-solid fa-bars"></i></button> *@
+        <div class="top-title h5 mb-0"><i class="fa-solid fa-person-walking me-2"></i>Walk‑In Dispensing</div>
+    </div>
+    <div class="top-actions d-flex align-items-center gap-2">
+        <!-- Pharmacist Info Dropdown -->
+        <div class="dropdown">
+            <button class="btn btn-outline-light dropdown-toggle d-flex align-items-center" type="button" id="pharmacistDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                
+                <div class="user-info d-flex align-items-center">
+                    <i class="bi bi-person-circle user-icon me-1"></i>
+                    <span>@User.FindFirst("FullName")?.Value</span>
+                    <span class="ms-2 text-muted">(@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
+                </div>
+                
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="pharmacistDropdown">
+                <li><a class="dropdown-item" asp-controller="Pharmacist" asp-action="Profile"><i class="fa-solid fa-user-gear me-2"></i>Profile</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                        <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        
+       @*  <!-- Dashboard button remains visible -->
+        <a class="btn btn-outline-light btn-sm" asp-controller="Pharmacist" asp-action="Index"><i class="fa-solid fa-gauge me-1"></i> Dashboard</a> *@
+    </div>
+</div>
+
+    <!-- Sidebar Toggle Button - now on right side -->
+    <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar Panel with proper icons -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-clinic-medical"></i> Ibhayi Pharmacy</h4>
+            <p>Prescription Management</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a asp-controller="Pharmacist" asp-action="Index"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+            <li><a asp-controller="Dispense" asp-action="Dispense"><i class="fas fa-prescription-bottle-alt"></i> <span>Dispense</span></a></li>
+            <li><a asp-controller="Pharmacist" asp-action="WalkIns" class="active"><i class="fas fa-walking"></i> <span>Walk-in</span></a></li>
+            <li><a asp-controller="Pharmacist" asp-action="Prescription"><i class="fas fa-file-prescription"></i> <span>Prescriptions</span></a></li>
+            <li><a asp-controller="Pharmacist" asp-action="Report"><i class="fas fa-chart-bar"></i> <span>Reports</span></a></li>
+            <li><hr></li>
+            <li><a asp-controller="Pharmacist" asp-action="Profile"><i class="fas fa-user-cog"></i> <span>Profile</span></a></li>
+            <li>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h3><i class="fas fa-walking me-2"></i> Walk-In Dispensing (Schedule 0-2)</h3>
+                <p class="text-muted">Dispense medication directly to walk-in customers</p>
+            </div>
+        </div>
+
+
+        @if (TempData["NewCustomerPassword"] != null)
+        {
+            <div class="alert alert-info">
+                New customer password: <strong>@TempData["NewCustomerPassword"]</strong>
+            </div>
+        }
+
+        @if (TempData["Info"] != null)
+        {
+            <div class="alert alert-info">@TempData["Info"]</div>
+        }
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @Html.Raw(TempData["Error"])
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorDetails"] != null)
+        {
+            <div class="alert alert-danger">
+                @Html.Raw(TempData["ErrorDetails"])
+            </div>
+        }
+
+
+                <form asp-action="WalkIns" asp-controller="Pharmacist" method="post" enctype="multipart/form-data" id="walkinForm" onsubmit="return prepareForm();">
+            @Html.AntiForgeryToken()
+
+            <!-- Validation summary -->
+            <div class="mb-3">
+                <div asp-validation-summary="All" class="alert alert-danger d-none" role="alert" id="validationSummary"></div>
+            </div>
+
+            <!-- Step Tabs -->
+            <ul class="nav nav-tabs" id="walkinTabs" role="tablist">
+                <li class="nav-item"><button class="nav-link active" id="step1-tab" data-bs-target="#step1" type="button" role="tab" onclick="validateTabClick(1)">1. Prescription</button></li>
+                <li class="nav-item"><button class="nav-link" id="step2-tab" data-bs-target="#step2" type="button" role="tab" onclick="validateTabClick(2)">2. Customer</button></li>
+                <li class="nav-item"><button class="nav-link" id="step3-tab" data-bs-target="#step3" type="button" role="tab" onclick="validateTabClick(3)">3. Medications</button></li>
+                <li class="nav-item"><button class="nav-link" id="step4-tab" data-bs-target="#step4" type="button" role="tab" onclick="validateTabClick(4)">4. Confirm</button></li>
+            </ul>
+
+            <div class="tab-content pt-3" id="walkinTabsContent">
+
+                <!-- STEP 1: Prescription & Doctor -->
+                <div class="tab-pane fade show active" id="step1" role="tabpanel" aria-labelledby="step1-tab">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">Step 1 — Prescription & Doctor</h5>
+                            <div class="row g-3">
+                                <!-- 🔹 Info Alert -->
+                                <div class="alert alert-info d-flex align-items-center" role="alert">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <div>
+                                        -If the customer does not have a prescription document,
+                                        <strong>just enter the prescription date</strong> and continue. Then <br />
+                                        Dispense<strong> 0–2 medications.</strong>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="row g-3 align-items-end">
+                                        <!-- Prescription File -->
+                                        <div class="col-md-6">
+                                            <label asp-for="PrescriptionInfo.PrescriptionFile" class="form-label">Prescription File</label>
+                                            <input asp-for="PrescriptionInfo.PrescriptionFile" type="file" class="form-control" />
+                                            @* <span asp-validation-for="PrescriptionInfo.PrescriptionFile" class="text-danger"></span> *@
+                                        </div>
+
+                                        <!-- Prescription Date -->
+                                        <div class="col-md-3">
+                                            <label asp-for="PrescriptionInfo.PrescriptionDate" class="form-label">Prescription Date</label>
+                                            <input asp-for="PrescriptionInfo.PrescriptionDate" type="date" class="form-control" />
+                                            <span asp-validation-for="PrescriptionInfo.PrescriptionDate" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Doctor Selection -->
+                                <div class="mb-3">
+                                    <label class="form-label">Doctor</label>
+                                    <div class="d-flex gap-3 mb-2">
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="PrescriptionInfo.IsExistingDoctor" id="existingDoctorRadio" value="true" checked>
+                                            <label class="form-check-label" for="existingDoctorRadio">Existing Doctor</label>
+                                        </div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="PrescriptionInfo.IsExistingDoctor" id="newDoctorRadio" value="false">
+                                            <label class="form-check-label" for="newDoctorRadio">New Doctor</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Existing Doctor Section -->
+                                <div id="existingDoctorSection" class="mb-3">
+                                    <label asp-for="PrescriptionInfo.DoctorID" class="form-label">Select Doctor</label>
+                                    <select asp-for="PrescriptionInfo.DoctorID" class="form-select">
+                                        <option value="">-- Select Doctor --</option>
+                                        @foreach(var doc in Model.PrescriptionInfo.Doctors)
+                                        {
+                                            <option value="@doc.DoctorID">@doc.FullName</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="PrescriptionInfo.DoctorID" class="text-danger"></span>
+                                </div>
+
+                                <!-- New Doctor Section -->
+                                <div id="newDoctorSection" class="mb-3" style="display:none;">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label asp-for="PrescriptionInfo.DoctorName" class="form-label">First Name</label>
+                                            <input asp-for="PrescriptionInfo.DoctorName" class="form-control" />
+                                            <span asp-validation-for="PrescriptionInfo.DoctorName" class="text-danger"></span>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label asp-for="PrescriptionInfo.DoctorSurname" class="form-label">Surname</label>
+                                            <input asp-for="PrescriptionInfo.DoctorSurname" class="form-control" />
+                                            <span asp-validation-for="PrescriptionInfo.DoctorSurname" class="text-danger"></span>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label asp-for="PrescriptionInfo.PracticeNumber" class="form-label">Practice Number</label>
+                                            <input asp-for="PrescriptionInfo.PracticeNumber" class="form-control" />
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label asp-for="PrescriptionInfo.DoctorContact" class="form-label">Contact Number</label>
+                                            <input asp-for="PrescriptionInfo.DoctorContact" class="form-control" />
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label asp-for="PrescriptionInfo.DoctorEmail" class="form-label">Email</label>
+                                            <input asp-for="PrescriptionInfo.DoctorEmail" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                            </div>
+                            <div class="d-flex justify-content-end mt-4">
+                                <button type="button" class="btn btn-primary" onclick="validateStep(1)">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Customer -->
+                <div class="tab-pane fade" id="step2" role="tabpanel" aria-labelledby="step2-tab">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">Step 2 — Customer</h5>
+
+                            <div class="mb-3">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" asp-for="CustomerInfo.IsExistingCustomer" value="true" id="IsExistingCustomerTrue">
+                                    <label class="form-check-label" for="IsExistingCustomerTrue">Existing Customer</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" asp-for="CustomerInfo.IsExistingCustomer" value="false" id="IsExistingCustomerFalse">
+                                    <label class="form-check-label" for="IsExistingCustomerFalse">New Customer</label>
+                                </div>
+                            </div>
+
+                            <div id="existingCustomerSection">
+                                <label asp-for="CustomerInfo.CustomerID" class="form-label required-field">Select Customer</label>
+                                <select asp-for="CustomerInfo.CustomerID" class="form-select">
+                                    <option value="">-- Select Existing Customer --</option>
+                                    @foreach (var c in Model.CustomerInfo.ExistingCustomers)
+                                    {
+                                        <option value="@c.CustomerID">@c.FullName</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="CustomerInfo.CustomerID" class="text-danger"></span>
+                            </div>
+
+                            <div id="newCustomerSection" class="row g-3" style="display:none;">
+                                <div class="col-md-6">
+                                    <label asp-for="CustomerInfo.FirstName" class="form-label">First Name</label>
+                                    <input asp-for="CustomerInfo.FirstName" class="form-control" placeholder="First Name" />
+                                    <span asp-validation-for="CustomerInfo.FirstName" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="CustomerInfo.LastName" class="form-label">Last Name</label>
+                                    <input asp-for="CustomerInfo.LastName" class="form-control" placeholder="Last Name" />
+                                    <span asp-validation-for="CustomerInfo.LastName" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="CustomerInfo.Email" class="form-label">Email</label>
+                                    <input asp-for="CustomerInfo.Email" class="form-control" placeholder="Email" />
+                                    <span asp-validation-for="CustomerInfo.Email" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="CustomerInfo.Cellphone" class="form-label">Cellphone</label>
+                                    <input asp-for="CustomerInfo.Cellphone" class="form-control" placeholder="Cellphone" />
+                                    <span asp-validation-for="CustomerInfo.Cellphone" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="CustomerInfo.IDNumber" class="form-label">ID Number</label>
+                                    <input asp-for="CustomerInfo.IDNumber" class="form-control" placeholder="ID Number" />
+                                    <span asp-validation-for="CustomerInfo.IDNumber" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label asp-for="CustomerInfo.Allergies" class="form-label">Allergies</label>
+                                    <input asp-for="CustomerInfo.Allergies" class="form-control" placeholder="Allergies" />
+                                    <span asp-validation-for="CustomerInfo.Allergies" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-12 form-check mt-2">
+                                    <input asp-for="CustomerInfo.SendPasswordEmail" class="form-check-input" id="sendPwdEmail" type="checkbox" />
+                                    <label class="form-check-label" for="sendPwdEmail">Send login details via Email</label>
+                                </div>
+                            </div>
+
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-outline-secondary" onclick="gotoStep(1)">Back</button>
+                                <button type="button" class="btn btn-primary" onclick="validateStep(2)">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Medications -->
+                <div class="tab-pane fade" id="step3" role="tabpanel" aria-labelledby="step3-tab">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">Step 3 — Medications</h5>
+                            <div class="table-responsive">
+                                <table class="table table-bordered align-middle" id="medicationTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Medication</th>
+                                            <th>Qty</th>
+                                            <th>Instructions</th>
+                                            <th>Unit Price</th>
+                                            <th>Schedule</th>
+                                            <th>Repeats</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Line Total</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (int i = 0; i < Model.MedicationDispense.Medications.Count; i++)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <select asp-for="MedicationDispense.Medications[i].MedicationID" class="form-select med-select" onchange="updateUnitPrice(this)">
+                                                        <option value="">-- Select Medication --</option>
+                                                        @foreach (var m in Model.MedicationDispense.AvailableMedications)
+                                                        {
+                                                            if (Model.MedicationDispense.Medications[i].MedicationID == m.MedicationID)
+                                                            {
+                                                                <option value="@m.MedicationID" data-price="@m.CurrentPrice" data-schedule="@m.Schedule" selected>@m.Name</option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@m.MedicationID" data-price="@m.CurrentPrice" data-schedule="@m.Schedule">@m.Name</option>
+                                                            }
+                                                        }
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <input asp-for="MedicationDispense.Medications[i].Quantity" type="number" min="1" class="form-control qty-input" oninput="recalcTotals()" />
+                                                </td>
+                                                <td>
+                                                    <input asp-for="MedicationDispense.Medications[i].Instructions" class="form-control" />
+                                                </td>
+                                                <td>
+                                                    <input asp-for="MedicationDispense.Medications[i].UnitPrice" type="number" step="0.01" class="form-control unit-price-input" oninput="recalcTotals()" />
+                                                </td>
+                                                <td>
+                                                    <input asp-for="MedicationDispense.Medications[i].Schedule" type="text" class="form-control schedule-input" readonly />
+                                                </td>
+                                                <td>
+                                                    <input asp-for="MedicationDispense.Medications[i].Repeats" type="number" min="0" class="form-control repeats-input" />
+                                                </td>
+                                                <td class="repeat-status">
+                                                    <span class="badge bg-secondary">Select medication</span>
+                                                </td>
+                                                <td class="text-end"><span class="line-total">0.00</span></td>
+                                                <td><button type="button" class="btn btn-sm btn-danger remove-row">Remove</button></td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                                    @*     <div class="mt-3 text-end">
+                                            <p><strong>Subtotal:</strong> R <span id="subtotalAmount">0.00</span></p>
+                                            <p><strong>VAT (15%):</strong> R <span id="vatAmount">0.00</span></p>
+                                            <h5><strong>Total:</strong> R <span id="totalAmount">0.00</span></h5>
+                                        </div> *@
+
+                            </div>
+                            <button type="button" class="btn btn-secondary" id="addMedication">+ Add Medication</button>
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-outline-secondary" onclick="gotoStep(2)">Back</button>
+                                <button type="button" class="btn btn-primary" onclick="validateStep(3)">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 4: Confirm & Totals -->
+                <div class="tab-pane fade" id="step4" role="tabpanel" aria-labelledby="step4-tab">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">Step 4 — Confirm & Totals</h5>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label asp-for="MedicationDispense.Subtotal" class="form-label">Subtotal</label>
+                                    <input asp-for="MedicationDispense.Subtotal" class="form-control" readonly id="subtotalInput" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label asp-for="MedicationDispense.VAT" class="form-label">VAT</label>
+                                    <input asp-for="MedicationDispense.VAT" class="form-control" readonly id="vatInput" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label asp-for="MedicationDispense.Total" class="form-label">Total Due</label>
+                                    <input asp-for="MedicationDispense.Total" class="form-control" readonly id="totalInput" />
+                                </div>
+                            </div>
+
+                            <!-- Hidden SP parameters -->
+                            <input type="hidden" asp-for="PharmacistID" />
+                            <input type="hidden" asp-for="Status" value="Collected" />
+                            <input type="hidden" asp-for="MedicationsXML" id="medicationsXmlField" />
+                            <input type="hidden" id="subtotalField" name="MedicationDispense.Subtotal" value="0.00" />
+                            <input type="hidden" id="vatField" name="MedicationDispense.VAT" value="0.00" />
+                            <input type="hidden" id="totalField" name="MedicationDispense.Total" value="0.00" />
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-outline-secondary" onclick="gotoStep(3)">Back</button>
+                                <button type="submit" class="btn btn-success" onclick="prepareForm()">Submit</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+
+    <!-- Document Viewer Panel -->
+    <div class="document-viewer" id="documentViewer">
+        <div class="resize-handle"></div>
+        <div class="document-header">
+            <h4><i class="fas fa-file-prescription me-2"></i> Prescription</h4>
+            <button class="document-close" id="documentClose">&times;</button>
+        </div>
+        <div class="document-toolbar">
+            <button class="btn btn-sm btn-outline-secondary" id="zoomInBtn">
+                <i class="fas fa-search-plus"></i> Zoom In
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" id="zoomOutBtn">
+                <i class="fas fa-search-minus"></i> Zoom Out
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" id="zoomResetBtn">
+                <i class="fas fa-expand"></i> Reset
+            </button>
+        </div>
+        <div class="document-content">
+            <div class="document-preview-container">
+                <div class="document-preview" id="documentPreview">
+                    <div class="document-preview-placeholder">
+                        <i class="fas fa-file-prescription"></i>
+                        <h5>No document selected</h5>
+                        <p>Upload or scan a prescription to view it here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Toggle Button -->
+    <button class="document-toggle" id="documentToggle" title="View Prescription">
+        <i class="fas fa-file-prescription"></i>
+    </button>
+
+    <!-- Scan Prescription Modal -->
+    <div class="modal fade" id="scanPrescriptionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="fas fa-camera me-2"></i> Scan Prescription</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="scanner-container" id="scannerContainer">
+                        <video class="scanner-video" id="scannerVideo"></video>
+                        <div class="scanner-overlay" id="scannerOverlay">
+                            <i class="fas fa-camera fa-4x"></i>
+                            <p>Scanner ready</p>
+                        </div>
+                    </div>
+                    <div class="scanner-buttons text-center">
+                        <button class="btn btn-primary" id="startScannerBtn">
+                            <i class="fas fa-play me-1"></i> Start Scanner
+                        </button>
+                        <button class="btn btn-success d-none" id="captureBtn">
+                            <i class="fas fa-camera me-1"></i> Capture
+                        </button>
+                        <button class="btn btn-danger d-none" id="stopScannerBtn">
+                            <i class="fas fa-stop me-1"></i> Stop
+                        </button>
+                        <button class="btn btn-secondary" id="uploadFileBtn">
+                            <i class="fas fa-upload me-1"></i> Upload File
+                        </button>
+                    </div>
+                    <canvas id="scannerCanvas" class="d-none"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div class="modal fade" id="dispensingLoadingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center p-4">
+                    <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h5>Processing Dispensing...</h5>
+                    <p class="mb-0">Please wait while we complete the transaction.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="dispensingSuccessModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center p-4">
+                    <div class="mb-3 text-success">
+                        <i class="fas fa-check-circle" style="font-size: 4rem;"></i>
+                    </div>
+                    <h4 class="mb-3">Dispensing Complete!</h4>
+                    <p class="mb-4">Transaction #<span id="transactionNumber">12345</span> has been successfully processed.</p>
+                    <button class="btn btn-primary w-100" data-bs-dismiss="modal">
+                        <i class="fas fa-print me-2"></i> Print Receipt
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Standard Logout Modal (updated for blue–purple theme) -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-security">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="logoutModalLabel">
+                        <i class="fas fa-shield-alt me-2"></i> Security Logout
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="fas fa-lock text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h5>Confirm Security Logout</h5>
+                    <div class="alert security-alert mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Security Notice:</strong> After logout, back navigation will be disabled.
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary btn-security" id="confirmLogoutBtn">
+                        <i class="fas fa-sign-out-alt me-1"></i> Secure Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+ // ✅ Auto-detect base path (works locally and on server)
+    const isLocalhost = window.location.hostname.includes("localhost");
+    const basePath = isLocalhost ? '' : '/grp-04-10';
+
+    // ✅ Ensure login/logout/return URLs use correct base
+    const loginUrl = basePath + '@Url.Action("Login", "Home")';
+    const logoutUrl = basePath + '@Url.Action("Logout", "Home")';
+    const returnUrl = basePath + '@Url.Action("Index", "Home")';
+
+    // ✅ Custom configuration for this page
+    const customBlocker = new BackButtonBlocker({
+        loginUrl: loginUrl,
+        debug: true,
+        enabled: true
+    });
+    customBlocker.init();
+
+    // ✅ Fix logout handler with correct redirect target
+    document.getElementById('customLogoutBtn')?.addEventListener('click', function() {
+        SecurityUtils.submitLogout({
+            logoutUrl: logoutUrl,
+            returnUrl: returnUrl,
+            onSuccess: function() {
+                console.log('Custom logout successful');
+                // Force redirect to correct path (avoid double redirects)
+                window.location.href = returnUrl;
+            },
+            onError: function(error) {
+                console.error('Custom logout failed:', error);
+            }
+        });
+    });
+
+    // ✅ Optional: ensure the login redirect never drops basePath
+    if (window.location.pathname.startsWith('/Home/Login') && !isLocalhost && !window.location.pathname.startsWith('/grp-04-10')) {
+        const correctedUrl = '/grp-04-10' + window.location.pathname + window.location.search;
+        console.warn('Redirecting to corrected login path:', correctedUrl);
+        window.location.replace(correctedUrl);
+    }
+
+            let customerRepeatHistory = {};
+            let medIndex = @Model.MedicationDispense.Medications.Count;
+            const VAT_RATE = 0.15;
+
+            // DOM Elements
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const documentViewer = document.getElementById('documentViewer');
+            const documentToggle = document.getElementById('documentToggle');
+            const documentClose = document.getElementById('documentClose');
+            const documentPreview = document.getElementById('documentPreview');
+            const mainContent = document.getElementById('mainContent');
+            const zoomInBtn = document.getElementById('zoomInBtn');
+            const zoomOutBtn = document.getElementById('zoomOutBtn');
+            const zoomResetBtn = document.getElementById('zoomResetBtn');
+            const resizeHandle = document.querySelector('.resize-handle');
+            const prescriptionFile = document.getElementById('PrescriptionInfo_PrescriptionFile');
+            const scanPrescriptionBtn = document.querySelector('[data-bs-target="#scanPrescriptionModal"]');
+            const scannerContainer = document.getElementById('scannerContainer');
+            const scannerVideo = document.getElementById('scannerVideo');
+            const startScannerBtn = document.getElementById('startScannerBtn');
+            const captureBtn = document.getElementById('captureBtn');
+            const stopScannerBtn = document.getElementById('stopScannerBtn');
+            const uploadFileBtn = document.getElementById('uploadFileBtn');
+            const scannerCanvas = document.getElementById('scannerCanvas');
+            const addMedicationBtn = document.getElementById('addMedication');
+            const medTableBody = document.querySelector('#medicationTable tbody');
+
+            // State variables
+            let stream = null;
+            let zoomLevel = 1;
+            let isResizing = false;
+            let startX, startWidth;
+
+            // Initialize modals
+            const scanPrescriptionModal = new bootstrap.Modal('#scanPrescriptionModal');
+            const loadingModal = new bootstrap.Modal(document.getElementById('dispensingLoadingModal'));
+            const successModal = new bootstrap.Modal(document.getElementById('dispensingSuccessModal'));
+
+            // === INITIALIZATION ===
+            function initializeApp() {
+                // Restore sidebar state
+                if (localStorage.getItem('sidebarCollapsed') === 'true') {
+                    sidebar.classList.add('collapsed');
+                    if (sidebarToggle) {
+                        sidebarToggle.querySelector('i').classList.add('fa-bars');
+                        sidebarToggle.querySelector('i').classList.remove('fa-times');
+                    }
+                }
+
+                // Set default values
+                document.querySelector('input[name="PharmacistID"]').value = '@Model.PharmacistID';
+                document.querySelector('input[name="Status"]').value = '@Model.Status';
+
+                // Initialize sections
+                syncCustomerSections();
+                syncDoctorSections();
+                recalcTotals();
+
+                // Auto-add first medication row if empty
+                if (medTableBody && medTableBody.querySelectorAll('tr').length === 0) {
+                    addMedicationRow();
+                }
+
+                // Add event listener for add medication button
+                if (addMedicationBtn) {
+                    addMedicationBtn.addEventListener('click', addMedicationRow);
+                }
+            }
+
+            // === SIDEBAR FUNCTIONALITY ===
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function () {
+                    sidebar.classList.toggle('collapsed');
+                    const icon = this.querySelector('i');
+                    if (sidebar.classList.contains('collapsed')) {
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    } else {
+                        icon.classList.remove('fa-bars');
+                        icon.classList.add('fa-times');
+                    }
+                    localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+                });
+            }
+
+            // === DOCUMENT VIEWER FUNCTIONALITY ===
+            if (documentToggle) {
+                documentToggle.addEventListener('click', function () {
+                    const isOpening = !documentViewer.classList.contains('open');
+                    documentViewer.classList.toggle('open');
+                    mainContent.classList.toggle('with-document');
+
+                    if (!isOpening) {
+                        documentViewer.style.width = '';
+                        mainContent.style.marginRight = '';
+                    }
+
+                    const icon = this.querySelector('i');
+                    if (documentViewer.classList.contains('open')) {
+                        icon.classList.remove('fa-file-prescription');
+                        icon.classList.add('fa-times');
+                        this.setAttribute('title', 'Close Prescription');
+                    } else {
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-file-prescription');
+                        this.setAttribute('title', 'View Prescription');
+                    }
+                });
+            }
+
+            if (documentClose) {
+                documentClose.addEventListener('click', function () {
+                    documentViewer.classList.remove('open');
+                    mainContent.classList.remove('with-document');
+                    documentViewer.style.width = '';
+                    mainContent.style.marginRight = '';
+                    documentToggle.querySelector('i').classList.remove('fa-times');
+                    documentToggle.querySelector('i').classList.add('fa-file-prescription');
+                    documentToggle.setAttribute('title', 'View Prescription');
+                });
+            }
+
+            // === SCANNER FUNCTIONALITY ===
+            if (scanPrescriptionBtn) {
+                scanPrescriptionBtn.addEventListener('click', function () {
+                    scanPrescriptionModal.show();
+                });
+            }
+
+            if (startScannerBtn) {
+                startScannerBtn.addEventListener('click', async function () {
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({
+                            video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+                        });
+                        scannerVideo.srcObject = stream;
+                        scannerContainer.classList.add('scanner-active');
+                        startScannerBtn.classList.add('d-none');
+                        captureBtn.classList.remove('d-none');
+                        stopScannerBtn.classList.remove('d-none');
+                    } catch (err) {
+                        console.error('Error accessing camera:', err);
+                        alert('Could not access the camera. Please grant permissions.');
+                    }
+                });
+            }
+
+            if (captureBtn) {
+                captureBtn.addEventListener('click', function () {
+                    const context = scannerCanvas.getContext('2d');
+                    scannerCanvas.width = scannerVideo.videoWidth;
+                    scannerCanvas.height = scannerVideo.videoHeight;
+                    context.drawImage(scannerVideo, 0, 0, scannerCanvas.width, scannerCanvas.height);
+                    scannerCanvas.toBlob(function (blob) {
+                        const file = new File([blob], 'scanned-prescription.jpg', { type: 'image/jpeg' });
+                        const dataTransfer = new DataTransfer();
+                        dataTransfer.items.add(file);
+                        prescriptionFile.files = dataTransfer.files;
+                        displayDocument(file);
+                        stopScanner();
+                        scanPrescriptionModal.hide();
+                    }, 'image/jpeg', 0.9);
+                });
+            }
+
+            if (stopScannerBtn) {
+                stopScannerBtn.addEventListener('click', stopScanner);
+            }
+
+            if (uploadFileBtn) {
+                uploadFileBtn.addEventListener('click', function () {
+                    prescriptionFile.click();
+                    scanPrescriptionModal.hide();
+                });
+            }
+
+            function stopScanner() {
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+                scannerVideo.srcObject = null;
+                scannerContainer.classList.remove('scanner-active');
+                startScannerBtn.classList.remove('d-none');
+                captureBtn.classList.add('d-none');
+                stopScannerBtn.classList.add('d-none');
+            }
+
+            // === ZOOM FUNCTIONALITY ===
+            if (zoomInBtn) {
+                zoomInBtn.addEventListener('click', function () {
+                    zoomLevel += 0.1;
+                    updateZoom();
+                });
+            }
+
+            if (zoomOutBtn) {
+                zoomOutBtn.addEventListener('click', function () {
+                    if (zoomLevel > 0.2) {
+                        zoomLevel -= 0.1;
+                        updateZoom();
+                    }
+                });
+            }
+
+            if (zoomResetBtn) {
+                zoomResetBtn.addEventListener('click', function () {
+                    zoomLevel = 1;
+                    updateZoom();
+                });
+            }
+
+            function updateZoom() {
+                documentPreview.style.transform = `scale(${zoomLevel})`;
+            }
+
+            // === RESIZE FUNCTIONALITY ===
+            if (resizeHandle) {
+                resizeHandle.addEventListener('mousedown', function (e) {
+                    isResizing = true;
+                    startX = e.clientX;
+                    startWidth = parseInt(document.defaultView.getComputedStyle(documentViewer).width, 10);
+                    document.documentElement.style.cursor = 'col-resize';
+                    documentViewer.style.userSelect = 'none';
+                    documentViewer.style.pointerEvents = 'none';
+                    e.preventDefault();
+                });
+            }
+
+            document.addEventListener('mousemove', function (e) {
+                if (!isResizing) return;
+                const newWidth = startWidth + (startX - e.clientX);
+                if (newWidth > 300 && newWidth < 800) {
+                    documentViewer.style.width = `${newWidth}px`;
+                    mainContent.style.marginRight = `${newWidth}px`;
+                }
+            });
+
+            document.addEventListener('mouseup', function () {
+                if (!isResizing) return;
+                isResizing = false;
+                document.documentElement.style.cursor = '';
+                documentViewer.style.userSelect = '';
+                documentViewer.style.pointerEvents = '';
+            });
+
+            // === DOCUMENT DISPLAY ===
+            function displayDocument(file) {
+                documentPreview.innerHTML = '';
+                zoomLevel = 1;
+                updateZoom();
+
+                if (!documentViewer.classList.contains('open')) {
+                    documentViewer.classList.add('open');
+                    mainContent.classList.add('with-document');
+                    documentToggle.querySelector('i').classList.remove('fa-file-prescription');
+                    documentToggle.querySelector('i').classList.add('fa-times');
+                    documentToggle.setAttribute('title', 'Close Prescription');
+                }
+
+                const reader = new FileReader();
+                if (file.type === 'application/pdf') {
+                    const iframe = document.createElement('iframe');
+                    iframe.style.width = '100%';
+                    iframe.style.height = '100%';
+                    iframe.title = 'Prescription PDF';
+                    reader.onload = function (e) {
+                        iframe.src = e.target.result;
+                        documentPreview.appendChild(iframe);
+                    };
+                    reader.readAsDataURL(file);
+                } else if (file.type.match('image.*')) {
+                    const img = document.createElement('img');
+                    img.alt = 'Prescription Image';
+                    reader.onload = function (e) {
+                        img.src = e.target.result;
+                        documentPreview.appendChild(img);
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    documentPreview.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Unsupported file format. Please upload PDF or image.
+                        </div>`;
+                }
+            }
+
+            if (prescriptionFile) {
+                prescriptionFile.addEventListener('change', function (e) {
+                    const file = e.target.files[0];
+                    if (file) displayDocument(file);
+                });
+            }
+
+            // === STEP NAVIGATION ===
+            window.gotoStep = function(step) {
+                console.log('Navigating to step:', step);
+
+                // Update tabs
+                const tabs = document.querySelectorAll('#walkinTabs .nav-link');
+                tabs.forEach((tab, index) => {
+                    const isActive = (index + 1) === step;
+                    tab.classList.toggle('active', isActive);
+                    tab.setAttribute('aria-selected', isActive);
+                });
+
+                // Update panes
+                const panes = document.querySelectorAll('.tab-pane');
+                panes.forEach((pane, index) => {
+                    const isActive = (index + 1) === step;
+                    pane.classList.toggle('show', isActive);
+                    pane.classList.toggle('active', isActive);
+                });
+
+                // Hide validation summary
+                document.getElementById('validationSummary').classList.add('d-none');
+            };
+
+            window.validateTabClick = function(targetStep) {
+                console.log('Tab clicked, target step:', targetStep);
+                const activeTab = document.querySelector('#walkinTabs .nav-link.active');
+                const currentStep = parseInt(activeTab.id.split('-')[0].replace('step', ''));
+
+                if (targetStep < currentStep) {
+                    gotoStep(targetStep);
+                    return;
+                }
+                validateStep(currentStep, targetStep);
+            };
+
+            window.validateStep = function(currentStep, targetStep = currentStep + 1) {
+                console.log('Validating step:', currentStep, 'Target step:', targetStep);
+                let isValid = true;
+                const errors = [];
+                const summary = document.getElementById('validationSummary');
+                summary.classList.add('d-none');
+                summary.innerHTML = '';
+
+                // STEP 1 VALIDATION - Only date and new doctor fields
+                if (currentStep === 1) {
+                    const prescriptionDate = document.querySelector('input[name="PrescriptionInfo.PrescriptionDate"]');
+
+                    // Validate prescription date
+                    if (!prescriptionDate.value) {
+                        prescriptionDate.classList.add('is-invalid');
+                        errors.push('Prescription date is required.');
+                        isValid = false;
+                    } else {
+                        prescriptionDate.classList.remove('is-invalid');
+                    }
+
+                    // Validate new doctor fields if new doctor is selected
+                    const isExistingDoctor = document.querySelector('input[name="PrescriptionInfo.IsExistingDoctor"]:checked')?.value === 'true';
+                    if (!isExistingDoctor) {
+                        const doctorName = document.querySelector('input[name="PrescriptionInfo.DoctorName"]');
+                        const doctorSurname = document.querySelector('input[name="PrescriptionInfo.DoctorSurname"]');
+                        const practiceNumber = document.querySelector('input[name="PrescriptionInfo.PracticeNumber"]');
+                        const doctorContact = document.querySelector('input[name="PrescriptionInfo.DoctorContact"]');
+                        const doctorEmail = document.querySelector('input[name="PrescriptionInfo.DoctorEmail"]');
+
+                        // Validate doctor name
+                        if (!doctorName?.value.trim()) {
+                            doctorName.classList.add('is-invalid');
+                            errors.push('Doctor first name is required for new doctor.');
+                            isValid = false;
+                        } else {
+                            doctorName.classList.remove('is-invalid');
+                        }
+
+                        // Validate doctor surname
+                        if (!doctorSurname?.value.trim()) {
+                            doctorSurname.classList.add('is-invalid');
+                            errors.push('Doctor surname is required for new doctor.');
+                            isValid = false;
+                        } else {
+                            doctorSurname.classList.remove('is-invalid');
+                        }
+
+                        // Validate practice number
+                        if (!practiceNumber?.value.trim()) {
+                            practiceNumber.classList.add('is-invalid');
+                            errors.push('Practice number is required for new doctor.');
+                            isValid = false;
+                        } else {
+                            practiceNumber.classList.remove('is-invalid');
+                        }
+
+                        // Validate contact number
+                        if (!doctorContact?.value.trim()) {
+                            doctorContact.classList.add('is-invalid');
+                            errors.push('Contact number is required for new doctor.');
+                            isValid = false;
+                        } else {
+                            // Optional: Add phone number format validation
+                            const phoneRegex = /^[\+]?[0-9\s\-\(\)]{10,}$/;
+                            if (!phoneRegex.test(doctorContact.value.trim())) {
+                                doctorContact.classList.add('is-invalid');
+                                errors.push('Please enter a valid contact number.');
+                                isValid = false;
+                            } else {
+                                doctorContact.classList.remove('is-invalid');
+                            }
+                        }
+
+                        // Validate email
+                        if (!doctorEmail?.value.trim()) {
+                            doctorEmail.classList.add('is-invalid');
+                            errors.push('Email address is required for new doctor.');
+                            isValid = false;
+                        } else {
+                            doctorEmail.classList.remove('is-invalid');
+                        }
+                    }
+                }
+
+                // STEP 2 VALIDATION
+                if (currentStep === 2) {
+                    const isExisting = document.querySelector('input[name="CustomerInfo.IsExistingCustomer"]:checked')?.value === 'true';
+                    if (isExisting) {
+                        const customerId = document.querySelector('select[name="CustomerInfo.CustomerID"]');
+                        if (!customerId.value) {
+                            customerId.classList.add('is-invalid');
+                            errors.push('Please select an existing customer.');
+                            isValid = false;
+                        } else {
+                            customerId.classList.remove('is-invalid');
+                        }
+                    } else {
+                        const fields = ['FirstName', 'LastName', 'Email', 'Cellphone', 'IDNumber'];
+                        fields.forEach(f => {
+                            const input = document.querySelector(`input[name="CustomerInfo.${f}"]`);
+                            if (!input.value.trim()) {
+                                input.classList.add('is-invalid');
+                                errors.push(`${f.replace(/([A-Z])/g, ' $1').trim()} is required.`);
+                                isValid = false;
+                            } else {
+                                input.classList.remove('is-invalid');
+                            }
+                        });
+                    }
+                }
+
+                // STEP 3 VALIDATION
+                if (currentStep === 3) {
+                    const medicationRows = document.querySelectorAll('#medicationTable tbody tr');
+                    if (medicationRows.length === 0) {
+                        errors.push('Add at least one medication.');
+                        isValid = false;
+                    } else {
+                        medicationRows.forEach(row => {
+                            const medId = row.querySelector('.med-select');
+                            const qty = row.querySelector('.qty-input');
+
+                            if (!medId.value) {
+                                medId.classList.add('is-invalid');
+                                errors.push('Medication selection required.');
+                                isValid = false;
+                            } else {
+                                medId.classList.remove('is-invalid');
+                            }
+
+                            if (!qty.value || parseInt(qty.value) < 1) {
+                                qty.classList.add('is-invalid');
+                                errors.push('Quantity must be ≥ 1.');
+                                isValid = false;
+                            } else {
+                                qty.classList.remove('is-invalid');
+                            }
+                        });
+                    }
+
+                    // Validate doctor and prescription rules
+                    if (!validateDoctorAndPrescriptionRules()) {
+                        isValid = false;
+                    }
+                }
+
+                // FINAL: NAVIGATE OR SHOW ERRORS
+                if (isValid) {
+                    console.log('Validation passed, navigating to step:', targetStep);
+                    gotoStep(targetStep);
+                } else {
+                    console.log('Validation failed with errors:', errors);
+                    summary.innerHTML = '<strong>Please correct the following errors:</strong><ul>' +
+                        errors.map(e => `<li>${e}</li>`).join('') + '</ul>';
+                    summary.classList.remove('d-none');
+                    summary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            };
+
+            // === SECTION TOGGLES ===
+            function syncCustomerSections() {
+                const isExisting = document.querySelector('input[name="CustomerInfo.IsExistingCustomer"]:checked')?.value === 'true';
+                document.getElementById('existingCustomerSection').style.display = isExisting ? 'block' : 'none';
+                document.getElementById('newCustomerSection').style.display = isExisting ? 'none' : 'block';
+            }
+
+            function syncDoctorSections() {
+                const isExisting = document.querySelector('input[name="PrescriptionInfo.IsExistingDoctor"]:checked')?.value === 'true';
+                document.getElementById('existingDoctorSection').style.display = isExisting ? 'block' : 'none';
+                document.getElementById('newDoctorSection').style.display = isExisting ? 'none' : 'flex';
+
+                // Clear DoctorID when selecting new doctor to prevent DBNull issues
+                if (!isExisting) {
+                    const doctorIdSelect = document.querySelector('select[name="PrescriptionInfo.DoctorID"]');
+                    if (doctorIdSelect) {
+                        doctorIdSelect.value = '';
+                    }
+                }
+            }
+
+                   // === CUSTOMER REPEAT HISTORY ===
+            async function loadCustomerRepeatHistory(customerId) {
+                if (!customerId) {
+                    customerRepeatHistory = {};
+                    updateAllMedicationRows();
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/Pharmacist/GetCustomerRepeatHistory?customerId=${customerId}`);
+                    if (!response.ok) throw new Error('Network response was not ok');
+
+                    const history = await response.json();
+                    console.log('Loaded repeat history:', history);
+
+                    customerRepeatHistory = {};
+                    if (history && Array.isArray(history)) {
+                        history.forEach(item => {
+                            customerRepeatHistory[item.MedicationID] = {
+                                repeatsLeft: item.RepeatLeft || 0,
+                                maxRepeats: item.Repeat || 0,
+                                medicationName: item.Name
+                            };
+                        });
+                    }
+
+                    updateAllMedicationRows();
+                } catch (error) {
+                    console.error('Error loading repeat history:', error);
+                    customerRepeatHistory = {};
+                    updateAllMedicationRows();
+                }
+            }
+
+            function updateAllMedicationRows() {
+                document.querySelectorAll('#medicationTable tbody tr').forEach(row => {
+                    updateMedicationRowRepeatInfo(row);
+                });
+            }
+
+            function updateMedicationRowRepeatInfo(row) {
+                const medicationSelect = row.querySelector('.med-select');
+                const repeatsInput = row.querySelector('.repeats-input');
+                const repeatStatus = row.querySelector('.repeat-status');
+
+                if (!medicationSelect || !repeatsInput) return;
+
+                const medicationId = medicationSelect.value;
+                const repeatInfo = customerRepeatHistory[medicationId];
+
+                console.log('Updating repeat info for medication:', medicationId, 'Repeat Info:', repeatInfo);
+
+                if (repeatInfo && repeatInfo.repeatsLeft > 0) {
+                    // If customer has repeats left, default to 1 and set limits
+                    repeatsInput.value = 1;
+                    repeatsInput.max = repeatInfo.repeatsLeft;
+                    repeatsInput.min = 0;
+                    repeatsInput.disabled = false;
+
+                    if (repeatStatus) {
+                        repeatStatus.innerHTML = `<span class="badge bg-success">${repeatInfo.repeatsLeft} repeats left</span>`;
+                    }
+                } else {
+                    // For new medications or no repeats left
+                    repeatsInput.value = 0;
+                    repeatsInput.min = 0;
+                    repeatsInput.max = 10;
+                    repeatsInput.disabled = false;
+
+                    if (repeatStatus) {
+                        if (repeatInfo && repeatInfo.repeatsLeft === 0) {
+                            repeatStatus.innerHTML = `<span class="badge bg-warning">No repeats left</span>`;
+                        } else {
+                            repeatStatus.innerHTML = `<span class="badge bg-info">New medication</span>`;
+                        }
+                    }
+                }
+            }
+
+            // === MEDICATION TABLE FUNCTIONALITY ===
+            window.recalcTotals = function() {
+                let subtotal = 0;
+
+                document.querySelectorAll('#medicationTable tbody tr').forEach(tr => {
+                    const qtyInput = tr.querySelector('.qty-input');
+                    const unitInput = tr.querySelector('.unit-price-input');
+                    const lineTotalSpan = tr.querySelector('.line-total');
+
+                    const qty = parseFloat(qtyInput?.value) || 0;
+                    const price = parseFloat(unitInput?.value) || 0;
+                    const lineTotal = qty * price;
+
+                    if (lineTotalSpan) lineTotalSpan.textContent = lineTotal.toFixed(2);
+                    subtotal += lineTotal;
+                });
+
+                const vat = subtotal * VAT_RATE;
+                const total = subtotal + vat;
+
+                // Update confirmation step inputs
+                const subtotalInput = document.getElementById('subtotalInput');
+                const vatInput = document.getElementById('vatInput');
+                const totalInput = document.getElementById('totalInput');
+
+                if (subtotalInput) subtotalInput.value = 'R ' + subtotal.toFixed(2);
+                if (vatInput) vatInput.value = 'R ' + vat.toFixed(2);
+                if (totalInput) totalInput.value = 'R ' + total.toFixed(2);
+
+                // Update hidden fields
+                document.querySelector('input[name="MedicationDispense.Subtotal"]').value = subtotal.toFixed(2);
+                document.querySelector('input[name="MedicationDispense.VAT"]').value = vat.toFixed(2);
+                document.querySelector('input[name="MedicationDispense.Total"]').value = total.toFixed(2);
+            };
+
+            // Initialize pre-selected medications
+            setTimeout(() => {
+                document.querySelectorAll('.med-select').forEach(select => {
+                    if (select.value) {
+                        console.log('Initializing pre-selected medication:', select.value);
+                        updateUnitPrice(select);
+                    }
+                });
+            }, 100);
+
+            window.updateUnitPrice = function(selectElement) {
+                console.log('updateUnitPrice called', selectElement);
+
+                const selectedOption = selectElement.selectedOptions[0];
+                if (!selectedOption) return;
+
+                const price = parseFloat(selectedOption.dataset.price) || 0;
+                const schedule = selectedOption.dataset.schedule || '';
+                const tr = selectElement.closest('tr');
+                const unitInput = tr.querySelector('.unit-price-input');
+                const scheduleInput = tr.querySelector('.schedule-input');
+
+                console.log('Price:', price, 'Schedule:', schedule);
+
+                if (unitInput) {
+                    unitInput.value = price.toFixed(2);
+                    console.log('Updated unit price to:', unitInput.value);
+                }
+
+                if (scheduleInput) {
+                    scheduleInput.value = schedule;
+                    console.log('Updated schedule to:', scheduleInput.value);
+                }
+
+                // Update repeat information
+                updateMedicationRowRepeatInfo(tr);
+                recalcTotals();
+            };
+
+            function autoCalculateRepeats() {
+                document.querySelectorAll('#medicationTable tbody tr').forEach(row => {
+                    const qtyInput = row.querySelector('.qty-input');
+                    const repeatsInput = row.querySelector('.repeats-input');
+                    if (!qtyInput || !repeatsInput) return;
+
+                    const medicationSelect = row.querySelector('.med-select');
+                    const medicationId = medicationSelect.value;
+                    const repeatInfo = customerRepeatHistory[medicationId];
+
+                    // Only auto-calculate for new medications (no repeat history)
+                    if (!repeatInfo || repeatInfo.repeatsLeft === 0) {
+                        const qty = parseInt(qtyInput.value) || 0;
+                        const repeats = Math.floor(qty / 30); // 1 repeat per 30 units
+                        repeatsInput.value = Math.min(repeats, 10); // Cap at 10 repeats
+                    }
+                    // For medications with repeat history, don't auto-calculate - use the preset value
+                });
+            }
+
+            function validateDoctorAndPrescriptionRules() {
+                const doctorId = document.querySelector('select[name="PrescriptionInfo.DoctorID"]')?.value.trim() || '';
+                const prescriptionFile = document.querySelector('input[name="PrescriptionInfo.PrescriptionFile"]')?.value.trim() || '';
+                const medicationRows = document.querySelectorAll('#medicationTable tbody tr');
+                const medCount = medicationRows.length;
+
+                // Check if any medication is Schedule 3 or higher
+                let hasHighSchedule = false;
+                medicationRows.forEach(row => {
+                    const schedule = row.querySelector('.schedule-input')?.value || '0';
+                    if (parseInt(schedule) >= 3) hasHighSchedule = true;
+                });
+
+                console.log('Doctor ID:', doctorId, 'Prescription File:', prescriptionFile, 'Has High Schedule:', hasHighSchedule);
+
+                // If there are high schedule medications, require doctor/prescription
+                if (hasHighSchedule) {
+                    if (!doctorId && !prescriptionFile) {
+                        alert("Schedule 3 or higher medications require a prescription and doctor details.");
+                        return false;
+                    }
+                }
+
+                // For OTC medications (schedule 0-2), no doctor/prescription required
+                return true;
+            }
+
+            function addMedicationRow() {
+                console.log('Adding medication row, current index:', medIndex);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <select name="MedicationDispense.Medications[${medIndex}].MedicationID" class="form-select med-select" onchange="updateUnitPrice(this)">
+                            <option value="">-- Select Medication --</option>
+                            @foreach (var m in Model.MedicationDispense.AvailableMedications)
+                            {
+                                    <option value="@m.MedicationID" data-price="@m.CurrentPrice" data-schedule="@m.Schedule">@m.Name</option>
+                            }
+                        </select>
+                    </td>
+                    <td>
+                        <input name="MedicationDispense.Medications[${medIndex}].Quantity" type="number" min="1" value="1" class="form-control qty-input" oninput="recalcTotals()" />
+                    </td>
+                    <td>
+                        <input name="MedicationDispense.Medications[${medIndex}].Instructions" class="form-control" />
+                    </td>
+                    <td>
+                        <input name="MedicationDispense.Medications[${medIndex}].UnitPrice" type="number" step="0.01" class="form-control unit-price-input" oninput="recalcTotals()" />
+                    </td>
+                    <td>
+                        <input name="MedicationDispense.Medications[${medIndex}].Schedule" type="text" class="form-control schedule-input" readonly />
+                    </td>
+                    <td>
+                        <input name="MedicationDispense.Medications[${medIndex}].Repeats" type="number" min="0" class="form-control repeats-input" />
+                    </td>
+                    <td class="repeat-status">
+                        <span class="badge bg-secondary">Select medication</span>
+                    </td>
+                    <td class="text-end"><span class="line-total">0.00</span></td>
+                    <td><button type="button" class="btn btn-sm btn-danger remove-row">Remove</button></td>
+                `;
+
+                document.querySelector('#medicationTable tbody').appendChild(row);
+                medIndex++;
+
+                // Update repeat info for new row
+                const customerId = document.querySelector('select[name="CustomerInfo.CustomerID"]')?.value;
+                if (customerId) updateMedicationRowRepeatInfo(row);
+
+                console.log('New medication row added, index now:', medIndex);
+            }
+
+            // Remove medication row
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('remove-row')) {
+                    e.target.closest('tr').remove();
+                    recalcTotals();
+                }
+          
+            });
+
+            // === FORM SUBMISSION ===
+            window.generateMedicationsXml = function() {
+                const medications = [];
+                document.querySelectorAll('#medicationTable tbody tr').forEach((tr, idx) => {
+                    const medicationId = tr.querySelector('.med-select').value;
+                    const quantity = tr.querySelector('.qty-input').value;
+                    const instructions = tr.querySelector('input[name$="Instructions"]').value;
+                    const unitPrice = tr.querySelector('.unit-price-input').value;
+                    const schedule = tr.querySelector('.schedule-input').value;
+                    const repeats = tr.querySelector('.repeats-input').value;
+
+                    if (medicationId) {
+                        medications.push(`
+                            <Medication>
+                                <MedicationID>${medicationId}</MedicationID>
+                                <Instruction>${instructions || ''}</Instruction>
+                                <Repeat>${repeats || 0}</Repeat>
+                                <Quantity>${quantity}</Quantity>
+                                <UnitPrice>${unitPrice || 0}</UnitPrice>
+                                <Schedule>${schedule || 0}</Schedule>
+                            </Medication>
+                        `);
+                    }
+                });
+
+                const xmlString = `<Medications>${medications.join('')}</Medications>`;
+                document.getElementById('medicationsXmlField').value = xmlString;
+            };
+
+            function validateRepeatsBeforeSubmit() {
+                let isValid = true;
+                const errors = [];
+
+                document.querySelectorAll('#medicationTable tbody tr').forEach((row, index) => {
+                    const medicationSelect = row.querySelector('.med-select');
+                    const repeatsInput = row.querySelector('.repeats-input');
+
+                    if (!medicationSelect.value) return;
+
+                    const medicationId = medicationSelect.value;
+                    const medicationName = medicationSelect.selectedOptions[0].text;
+                    const requestedRepeats = parseInt(repeatsInput.value) || 0;
+
+                    const repeatInfo = customerRepeatHistory[medicationId];
+
+                    console.log('Validating repeats for:', medicationName, 'Requested:', requestedRepeats, 'Available:', repeatInfo?.repeatsLeft);
+
+                    if (repeatInfo && repeatInfo.repeatsLeft > 0) {
+                        if (requestedRepeats > repeatInfo.repeatsLeft) {
+                            isValid = false;
+                            errors.push(`Cannot dispense ${requestedRepeats} repeats for ${medicationName}. Only ${repeatInfo.repeatsLeft} repeats available.`);
+                        }
+
+                        if (requestedRepeats < 0) {
+                            isValid = false;
+                            errors.push(`Invalid repeat count for ${medicationName}. Must be between 0 and ${repeatInfo.repeatsLeft}.`);
+                        }
+                    } else {
+                        // For medications without repeat history
+                        if (requestedRepeats < 0 || requestedRepeats > 10) {
+                            isValid = false;
+                            errors.push(`Invalid repeat count for ${medicationName}. Must be between 0 and 10.`);
+                        }
+                    }
+                });
+
+                return { isValid, errors };
+            }
+
+            window.prepareForm = function() {
+                console.log('prepareForm called');
+                // Validate repeats
+                   const repeatValidation = validateRepeatsBeforeSubmit();
+                   if (!repeatValidation.isValid) {
+                       const summary = document.getElementById('validationSummary');
+                       summary.innerHTML = '<strong>Please correct the following errors:</strong><ul>' +
+                           repeatValidation.errors.map(error => `<li>${error}</li>`).join('') + '</ul>';
+                       summary.classList.remove('d-none');
+                       summary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                       return false;
+                   }
+
+                             // Skip doctor/prescription validation for OTC medications
+                const doctorPrescriptionValidation = validateDoctorAndPrescriptionRules();
+                if (!doctorPrescriptionValidation) {
+                    console.log('Doctor/prescription validation failed, but this might be OK for OTC medications');
+                    // Don't return false here - let the server handle the validation
+                }
+
+                // Ensure DoctorID is cleared when using new doctor
+                const isExistingDoctor = document.querySelector('input[name="PrescriptionInfo.IsExistingDoctor"]:checked')?.value === 'true';
+                if (!isExistingDoctor) {
+                    const doctorIdSelect = document.querySelector('select[name="PrescriptionInfo.DoctorID"]');
+                    if (doctorIdSelect) {
+                        doctorIdSelect.disabled = true;
+                        // Create a hidden field to indicate new doctor
+                        let newDoctorIndicator = document.querySelector('input[name="IsNewDoctor"]');
+                        if (!newDoctorIndicator) {
+                            newDoctorIndicator = document.createElement('input');
+                            newDoctorIndicator.type = 'hidden';
+                            newDoctorIndicator.name = 'IsNewDoctor';
+                            newDoctorIndicator.value = 'true';
+                            document.querySelector('form').appendChild(newDoctorIndicator);
+                        }
+                    }
+                }
+
+                recalcTotals();
+                generateMedicationsXml();
+
+                            // Remove duplicate hidden inputs
+                ['MedicationDispense.Subtotal', 'MedicationDispense.VAT', 'MedicationDispense.Total'].forEach(name => {
+                    const inputs = document.querySelectorAll(`input[name="${name}"]`);
+                    if (inputs.length > 1) {
+                        for (let i = 1; i < inputs.length; i++) inputs[i].remove();
+                    }
+                });
+
+                // Show loading modal
+                loadingModal.show();
+
+                return true;
+            };
+
+            // === EVENT LISTENERS ===
+            document.addEventListener('change', function(e) {
+                if (e.target.name === 'CustomerInfo.IsExistingCustomer') syncCustomerSections();
+                if (e.target.name === 'PrescriptionInfo.IsExistingDoctor') {
+                    syncDoctorSections();
+                    // Clear validation when switching doctor type
+                    document.getElementById('validationSummary').classList.add('d-none');
+                }
+                if (e.target.matches('.qty-input, .unit-price-input')) recalcTotals();
+                if (e.target.classList.contains('qty-input')) autoCalculateRepeats();
+
+                if (e.target.name === 'CustomerInfo.CustomerID') {
+                    const customerId = e.target.value;
+                    console.log('Customer changed, loading repeat history for:', customerId);
+                    loadCustomerRepeatHistory(customerId);
+                }
+            });
+
+            // Tab click events
+            document.querySelectorAll('#walkinTabs .nav-link').forEach(tab => {
+                tab.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetStep = parseInt(this.id.split('-')[0].replace('step', ''));
+                    validateTabClick(targetStep);
+                });
+            });
+
+            // Clean up when modal is closed
+            document.getElementById('scanPrescriptionModal').addEventListener('hidden.bs.modal', stopScanner);
+
+            // Logout form
+            const logoutForm = document.getElementById('logoutForm');
+            if (logoutForm) {
+                logoutForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    localStorage.clear();
+                    sessionStorage.clear();
+                    this.submit();
+                });
+            }
+
+            // Initialize existing medication selects
+            document.querySelectorAll('.med-select').forEach(sel => {
+                if (sel.value) updateUnitPrice(sel);
+            });
+
+            // Initialize the application
+            initializeApp();
+        });
+         const sidebar = document.querySelector('.sidebar');
+    const toggleBtn = document.querySelector('.sidebar-toggle');
+
+    toggleBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('show');
+    });
+    </script>
+
+</body>
+</html>
+
+<!-- Logout Confirmation Modal (MOVED OUTSIDE THE FORM) -->
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="logoutModalLabel">
+                    <i class="fas fa-sign-out-alt me-2"></i> Confirm Logout
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <i class="fas fa-question-circle text-primary mb-3" style="font-size: 3rem;"></i>
+                <h5>Are you sure you want to logout?</h5>
+                <p class="text-muted">You'll need to sign in again to access the system.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i> Cancel
+                </button>
+                <form id="logoutForm" asp-area="Identity" asp-page="/Account/Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Home")" />
+                    <button type="submit" class="btn btn-primary" id="logoutButton">
+                        <i class="fas fa-sign-out-alt me-1"></i> Yes, Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

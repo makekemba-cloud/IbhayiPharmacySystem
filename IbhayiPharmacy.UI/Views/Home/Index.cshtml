@@ -1,0 +1,861 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ibhayi Pharmacy</title>
+    <link rel="icon" type="image/png" href="~/images/pharmacy-sign.png">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background-color: #fff;
+            padding: 15px 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+            width: 100%;
+            z-index: 1000;
+            position: fixed;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #0066cc;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            transition: all 0.3s ease;
+            margin-left: 4rem;
+        }
+
+            .nav-links a {
+                text-decoration: none;
+                color: #333;
+                transition: color 0.3s;
+                font-weight: 600;
+                padding: 5px 0;
+                display: block;
+            }
+
+            .nav-links li {
+                margin: 0 15px;
+                font-weight: 600;
+            }
+
+            .nav-links a:hover {
+                color: #0066cc;
+            }
+
+        .menu-toggle {
+            display: block;
+            cursor: pointer;
+            font-size: 1.5rem;
+            position: absolute;
+            top: 15px;
+            right: 20px;
+        }
+
+        .nav-links.active {
+            display: flex;
+        }
+
+        /* Hero Section with Slideshow */
+        .hero {
+            position: relative;
+            height: 100vh;
+            min-height: 600px;
+            padding-top: 70px; /* Reduced from 300px */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+            margin-top: 0; /* Ensure no margin above */
+            text-align: center;
+<<<<<<< HEAD
+=======
+            padding-top: 200px;
+>>>>>>> 9ea2ce0c926fee9bef8a88c285da348457e4c22f
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            width: 90%;
+            box-sizing: border-box;
+            
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .hero h2 {
+            font-size: 1.5rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .hero-slideshow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden; 
+          
+        }
+
+        .hero-slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+        .hero-slide img {
+             width: 100%;
+             height: 100%;
+             object-fit: cover; /* This ensures images cover the area without distortion */
+             display: block;
+        }
+
+            .hero-slide.active {
+                opacity: 1;
+            }
+
+        /* Button Styles */
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-align: center;
+            margin: 5px 5px;
+            border: none;
+            cursor: pointer;
+            color: white;
+            background-color: #0066cc;
+            min-width: 200px;
+        }
+
+            .btn:hover {
+                background-color: #0052a3;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            }
+
+            .btn:active {
+                transform: translateY(0);
+            }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .steps {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .step {
+            margin: 0 20px;
+            text-align: center;
+            max-width: 250px;
+        }
+
+        /* About Section Styling */
+        .about-section {
+            padding: 4rem 1rem;
+            background-color: #f9f9f9;
+            text-align: center;
+        }
+
+        .about-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: #0066cc;
+            margin-bottom: 40px;
+            font-weight: 600;
+        }
+
+        .mission-box, .why-choose-us, .values-box {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            text-align: left;
+        }
+
+            .mission-box h3, .why-choose-us h3, .values-box h3 {
+                color: #0066cc;
+                margin-top: 0;
+                font-size: 1.5rem;
+            }
+
+            .why-choose-us ul {
+                list-style: none;
+                padding: 0;
+            }
+
+            .why-choose-us li {
+                margin: 15px 0;
+                display: flex;
+                align-items: flex-start;
+            }
+
+            .why-choose-us i {
+                color: #0066cc;
+                margin-right: 10px;
+                font-size: 1.2rem;
+                min-width: 25px;
+            }
+
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .value-item {
+            background: #f0f7ff;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #0066cc;
+        }
+
+            .value-item h4 {
+                margin: 0 0 10px 0;
+                color: #333;
+            }
+
+        /* Services Section */
+        .services-section {
+            background-color: #f0f7ff;
+            padding: 80px 20px;
+        }
+
+        .services-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            color: #0066cc;
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .service-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+            .service-card:hover {
+                transform: translateY(-5px);
+            }
+
+        .service-icon {
+            font-size: 2.5rem;
+            color: #0066cc;
+            margin-bottom: 20px;
+        }
+
+        .service-card h3 {
+            color: #0066cc;
+            margin-bottom: 15px;
+        }
+
+        .service-card ul {
+            list-style: none;
+            text-align: left;
+            margin: 20px 0;
+        }
+
+        .service-card li {
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 25px;
+        }
+
+            .service-card li:before {
+                content: "✓";
+                color: #0066cc;
+                position: absolute;
+                left: 0;
+            }
+
+        .service-cta {
+            display: inline-block;
+            background-color: #0066cc;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-top: 15px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+            .service-cta:hover {
+                background-color: #0052a3;
+            }
+
+        /* Footer Styles */
+        .site-footer {
+            background-color: #f5f5f5;
+            padding: 40px 0 20px;
+            font-family: 'Montserrat', sans-serif;
+            color: #333;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .footer-column {
+            flex: 1;
+            min-width: 0;
+            margin: 0 15px;
+        }
+
+        .trust-centre {
+            text-align: left;
+        }
+
+        .customer-service {
+            text-align: right;
+        }
+
+        .social-media-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 200px;
+        }
+
+        .footer-column h3,
+        .footer-column h4 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #0066cc;
+            font-weight: 700;
+        }
+
+        .footer-column ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .footer-column li {
+            margin-bottom: 8px;
+        }
+
+        .footer-column a {
+            color: #333;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+            .footer-column a:hover {
+                color: #0066cc;
+            }
+
+        /* Social Icons */
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+            .social-icons a {
+                color: #333;
+                background-color: #f0f0f0;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.3s ease;
+            }
+
+                .social-icons a:hover {
+                    background-color: #0066cc;
+                    color: white;
+                }
+
+        /* Copyright */
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            clear: both;
+        }
+
+ 
+
+        .social-media-column {
+            max-width: 100%;
+            order: 3;
+            margin-top: 20px;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+        }
+
+        .btn-group {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn {
+            width: 100%;
+            max-width: 300px;
+        }
+        /*Login and Register sec*/
+        .auth-form {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 2rem;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+
+        .form-toggle {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 10px;
+            background: none;
+            border: none;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            color: #666;
+            position: relative;
+        }
+
+            .toggle-btn.active {
+                color: #0066cc;
+            }
+
+                .toggle-btn.active:after {
+                    content: '';
+                    position: absolute;
+                    bottom: -1px;
+                    left: 0;
+                    width: 100%;
+                    height: 3px;
+                    background: #0066cc;
+                }
+
+        .auth-form-content {
+            display: none;
+        }
+
+            .auth-form-content.active {
+                display: block;
+            }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 5px;
+                font-weight: 600;
+                color: #333;
+            }
+
+            .form-group input,
+            .form-group select {
+                width: 100%;
+                padding: 10px;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+                font-family: 'Montserrat', sans-serif;
+            }
+
+        .forgot-password {
+            display: block;
+            margin-top: 10px;
+            color: #0066cc;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+            .forgot-password:hover {
+                text-decoration: underline;
+            }
+
+        
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">Ibhayi Pharmacy</a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#home">HOME</a></li>
+                <li><a href="#about">ABOUT US</a></li>
+                <li><a href="#services">SERVICES</a></li>
+                <li><a href="#contact">CONTACT US</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section id="home" class="hero">
+        <!-- Slideshow Background -->
+          <div class="hero-slideshow">
+            <div class="hero-slide">
+                <img src="~/images/p2.jpg" class="active" alt="Pharmacy interior">
+            </div>
+            <div class="hero-slide">
+                <img src="~/images/pharmacy_child_getty.jpg" alt="Child with pharmacist">
+            </div>
+            <div class="hero-slide">
+                <img src="~/images/pharmacy.jpg" alt="Pharmacy shelves">
+            </div>
+            <div class="hero-slide">
+                <img src="~/images/Pharmacy-الصيدلة.jpg" alt="Pharmacy products">
+            </div>
+        </div>
+       @*  <div class="hero-slideshow">
+            <div class="hero-slide active" style="background-image: url('/images/p2.jpg')"></div>
+            <div class="hero-slide" style="background-image: url('/images/pharmacy_child_getty.jpg')"></div>
+            <div class="hero-slide" style="background-image: url('/images/pharmacy.jpg')"></div>
+            <div class="hero-slide" style="background-image: url('/images/Pharmacy-الصيدلة.jpg')"></div>
+        </div> *@
+
+        <!-- Hero Content -->
+        <div class="hero-content">
+            <h1>Ibhayi Pharmacy</h1>
+            <p>Your trusted healthcare partner</p>
+
+            <div class="btn-group">
+                <a asp-controller="Home" asp-action="Login" class="btn btn-primary btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Login / Register
+                </a>
+            </div>
+
+            <p class="hero-tagline">Trust us to make sure you receive your medications in time.</p>
+        </div>
+
+    </section>
+
+    <section id="about" class="about-section">
+        <div class="about-container">
+            <h2>About Ibhayi Pharmacy</h2>
+            <p class="tagline">Your Trusted Prescription Partner in Nelson Mandela Bay</p>
+
+            <div class="about-content">
+                <div class="mission-box">
+                    <h3><i class="fas fa-heartbeat"></i> Our Mission</h3>
+                    <p>To deliver reliable, professional, and confidential prescription services with a commitment to patient safety and convenience.</p>
+                </div>
+
+                <div class="why-choose-us">
+                    <h3><i class="fas fa-check-circle"></i> Why Choose Us?</h3>
+                    <ul>
+                        <li><i class="fas fa-shield-alt"></i> <strong>Expert Care</strong> – Pharmacist-verified prescriptions with allergy/dosage checks.</li>
+                        <li><i class="fas fa-mobile-alt"></i> <strong>Digital Convenience</strong> – Upload scripts, track repeats, and get email alerts.</li>
+                        <li><i class="fas fa-boxes"></i> <strong>Stock Assurance</strong> – We monitor levels to avoid shortages.</li>
+                        <li><i class="fas fa-user-clock"></i> <strong>Patient-Focused</strong> – Secure PDF uploads and prescription history.</li>
+                    </ul>
+                </div>
+
+                <div class="values-box">
+                    <h3><i class="fas fa-star"></i> Our Values</h3>
+                    <div class="values-grid">
+                        <div class="value-item">
+                            <h4>Integrity</h4>
+                            <p>Adherence to Health Council regulations and ethical practices.</p>
+                        </div>
+                        <div class="value-item">
+                            <h4>Innovation</h4>
+                            <p>Streamlined digital tools for prescriptions and stock management.</p>
+                        </div>
+                        <div class="value-item">
+                            <h4>Community</h4>
+                            <p>Serving Nelson Mandela Bay with professionalism and care.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="services-section">
+        <div class="services-container">
+            <h2>Our Prescription Management Services</h2>
+            <p class="section-subtitle">Efficient, secure, and patient-focused prescription handling</p>
+
+            <div class="services-grid">
+                <!-- For Customers -->
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-file-upload"></i>
+                    </div>
+                    <h3>Upload & Track Prescriptions</h3>
+                    <ul>
+                        <li>Securely upload prescriptions (PDF)</li>
+                        <li>Get email alerts when ready</li>
+                        <li>Track repeat medications</li>
+                        <li>View prescription history</li>
+                    </ul>
+                </div>
+
+                <!-- For Pharmacists -->
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-pills"></i>
+                    </div>
+                    <h3>Dispense Safely</h3>
+                    <ul>
+                        <li>Allergy conflict alerts</li>
+                        <li>Repeat prescription tracking</li>
+                        <li>Doctor record management</li>
+                        <li>Patient notifications</li>
+                    </ul>
+                </div>
+
+                <!-- For Managers -->
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <h3>Inventory Control</h3>
+                    <ul>
+                        <li>Low stock alerts</li>
+                        <li>Supplier ordering system</li>
+                        <li>Stock level adjustments</li>
+                        <li>PDF stock reports</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <!-- Left Column - Trust Centre -->
+            <div class="footer-column trust-centre">
+                <h3>TRUST CENTRE</h3>
+                <ul>
+                    <li><a href="#">Claims Policy</a></li>
+                    <li><a href="#">Conflict of Interest Policy</a></li>
+                    <li><a href="#">Cookie Policy</a></li>
+                    <li><a href="#">Email Disclaimer</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                </ul>
+            </div>
+
+            <!-- Middle Column - Social Media -->
+            <div class="footer-column social-media-column">
+                <h4>FOLLOW US ON</h4>
+                <div class="social-icons">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+
+            <!-- Right Column - Customer Service -->
+            <div id="contact" class="footer-column customer-service">
+                <h3>CUSTOMER SERVICE</h3>
+                <ul>
+                    <li><a href="tel:0860027800">Online Store Support: 086 002 7800</a></li>
+                    <li><a href="tel:0860027800">Chronic Support: 086 002 7800</a></li>
+                    <li><a href="#">FAQ's</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">About Us</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="copyright">
+            <p>Copyright © 2025 Ibhayi Pharmacy. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+             document.addEventListener('DOMContentLoaded', function() {
+            // Toggle between login and register forms
+            const loginToggle = document.getElementById('login-toggle');
+            const registerToggle = document.getElementById('register-toggle');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+
+            loginToggle.addEventListener('click', function() {
+                loginToggle.classList.add('active');
+                registerToggle.classList.remove('active');
+                loginForm.classList.add('active');
+                registerForm.classList.remove('active');
+            });
+
+            registerToggle.addEventListener('click', function() {
+                registerToggle.classList.add('active');
+                loginToggle.classList.remove('active');
+                registerForm.classList.add('active');
+                loginForm.classList.remove('active');
+            });
+
+            // Form submission (you would replace this with actual form handling)
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const userType = document.getElementById('user-type').value;
+                // Redirect based on user type
+                switch(userType) {
+                    case 'customer':
+                        window.location.href = '/Customer/CustomerDashBoard';
+                        break;
+                    case 'pharmacist':
+                        window.location.href = '/Pharmacist/Index';
+                        break;
+                    case 'manager':
+                        window.location.href = '/PharmacyManager/PharmacyManagerDashBoard';
+                        break;
+                    default:
+                        alert('Please select a user type');
+                }
+            });
+
+            registerForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Registration would be processed here');
+                // You would typically handle registration logic here
+            });
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+            // Mobile menu toggle (only if element exists)
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileMenu) {
+                const navLinks = document.getElementById('nav-links');
+
+                mobileMenu.addEventListener('click', function () {
+                    navLinks.classList.toggle('active');
+                    const icon = mobileMenu.querySelector('i');
+                    if (navLinks.classList.contains('active')) {
+                        icon.classList.remove('fa-bars');
+                        icon.classList.add('fa-times');
+                    } else {
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    }
+                });
+
+                // Close menu when clicking a link
+                document.querySelectorAll('.nav-links a').forEach(link => {
+                    link.addEventListener('click', function () {
+                        navLinks.classList.remove('active');
+                        const icon = mobileMenu.querySelector('i');
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    });
+                });
+            }
+
+            // Slideshow functionality
+            const slides = document.querySelectorAll('.hero-slide');
+            if (slides.length > 0) {
+                let currentSlide = 0;
+                slides[currentSlide].classList.add('active');
+
+                function nextSlide() {
+                    slides[currentSlide].classList.remove('active');
+                    currentSlide = (currentSlide + 1) % slides.length;
+                    slides[currentSlide].classList.add('active');
+                }
+
+                // Change slide every 5 seconds
+                setInterval(nextSlide, 5000);
+            }
+        });
+    </script>
+</body>
+</html>

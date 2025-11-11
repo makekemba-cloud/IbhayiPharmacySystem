@@ -1,0 +1,1300 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+    <!-- Your other meta tags, title, etc. -->
+    <!-- Include the security script -->
+    <script src="~/js/security.js" asp-append-version="true"></script>
+    <title>Prescription Management - Ibhayi Pharmacy</title>
+    <link rel="icon" type="image/png" href="~/images/pharmacy-sign.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/Pharmacist/index.css" asp-append-version="true" />
+    <style>
+        /* Main layout */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Top Header */
+        .top-header {
+            background-color: #0066cc;
+            color: white;
+            padding: 15px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            z-index: 999;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+
+        /* Main content */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            margin-top: 60px;
+            transition: margin-left 0.3s;
+            flex: 1;
+        }
+
+        .sidebar.collapsed + .main-content {
+            margin-left: 60px;
+            padding: 30px;
+            margin-top: 60px;
+            transition: margin-left 0.3s;
+        }
+        /* NEW STYLING FOR CONTENT */
+        .prescription-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+            .prescription-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+            }
+
+        .prescription-status {
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .status-walk-in {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-ordered {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status-ready {
+            background-color: #cfe2ff;
+            color: #084298;
+        }
+
+        .status-collected {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .medication-badge {
+            background-color: #e2e3e5;
+            color: #383d41;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            display: inline-block;
+            border: 1px solid #d1d3e2;
+        }
+
+        .filter-controls {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            border: none;
+        }
+
+        .repeats-indicator {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .repeats-available {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .repeats-none {
+            background-color: #f8d7da;
+            color: #842029;
+        }
+
+        /* Modal styles */
+        .processing-modal .modal-header {
+            background-color: #0066cc;
+            color: white;
+        }
+
+        .processing-modal .medication-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        /* Side Panel Styles */
+        .side-panel-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1100;
+            display: none;
+        }
+
+        .side-panel {
+            position: fixed;
+            top: 0;
+            right: -450px; /* Initially hidden off-screen */
+            width: 450px;
+            height: 100%;
+            background-color: white;
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.2);
+            transition: right 0.3s ease-in-out;
+            z-index: 1200;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .side-panel.open {
+                right: 0; /* Slide in when open */
+            }
+
+        .side-panel-header {
+            padding: 15px 20px;
+            background-color: #0066cc;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .side-panel-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .side-panel-footer {
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .side-panel-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #0066cc;
+            color: white;
+            border: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s ease;
+        }
+
+            .side-panel-toggle:hover {
+                background-color: #0055aa;
+                transform: scale(1.05);
+            }
+
+            .side-panel-toggle.hidden {
+                display: none;
+            }
+
+        /* NEW TABLE STYLING */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: rgba(0, 102, 204, 0.05);
+        }
+
+        .table thead th {
+            border-bottom: 2px solid #dee2e6;
+            font-weight: 600;
+            color: #495057;
+            background-color: #f8f9fa;
+        }
+
+        .table td, .table th {
+            padding: 12px 15px;
+            vertical-align: middle;
+        }
+
+        /* NEW BUTTON STYLING */
+        .btn {
+            border-radius: 8px;
+            font-weight: 500;
+            padding: 8px 16px;
+        }
+
+        .btn-primary {
+            background-color: #0066cc;
+            border-color: #0066cc;
+        }
+
+        .btn-outline-secondary {
+            border-color: #6c757d;
+            color: #6c757d;
+        }
+
+        /* NEW FORM STYLING */
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 1px solid #ced4da;
+            padding: 8px 12px;
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: #0066cc;
+                box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+            }
+
+        /* PAGINATION STYLING */
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding: 10px 0;
+        }
+
+        .pagination-info {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .page-link {
+            color: #0066cc;
+            border: 1px solid #dee2e6;
+            padding: 8px 12px;
+        }
+
+        .page-item {
+            margin: 0 2px;
+        }
+
+            .page-item.active .page-link {
+                background-color: #0066cc;
+                border-color: #0066cc;
+                color: white;
+            }
+
+            .page-item.disabled .page-link {
+                color: #6c757d;
+                pointer-events: none;
+                background-color: #f8f9fa;
+                border-color: #dee2e6;
+            }
+        /* Override default yellow warning colors for logout modal */
+        .modal-security .modal-header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #6f42c1 100%);
+            color: #fff !important;
+            border-bottom: none;
+        }
+
+        .modal-security .btn-security {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            color: #fff;
+            border: none;
+            transition: 0.3s ease-in-out;
+        }
+
+            .modal-security .btn-security:hover {
+                background: linear-gradient(135deg, #6610f2 0%, #007bff 100%);
+                transform: translateY(-1px);
+            }
+
+        /* Adjust alert color to fit the blue theme */
+        .security-alert {
+            border-left: 4px solid #6f42c1;
+            background-color: #eef3ff;
+            border-radius: 8px;
+        }
+
+
+        /* Navigation blocked toast/message */
+        .navigation-blocked-message {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        /* Security modal enhancements */
+        .modal-security .modal-header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #6f42c1 100%); /* blue → purple */
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .modal-security .modal-body {
+            background-color: #f8f9fb;
+            color: #333;
+        }
+
+        /* Security warning badges */
+        .security-badge {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Secure session indicators */
+        .session-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.5rem;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Active session = glowing blue */
+        .session-active {
+            background-color: #17a2b8;
+            box-shadow: 0 0 10px rgba(23, 162, 184, 0.8);
+            animation: pulse-blue 2s infinite;
+        }
+
+        /* Inactive session = greyed out */
+        .session-inactive {
+            background-color: #6c757d;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="d-flex align-items-center">
+            <h5 class="mb-0"><i class="fas fa-file-prescription me-2"></i> Prescription Management</h5>
+        </div>
+        <!-- Pharmacist Info Dropdown -->
+        <div class="dropdown">
+            <button class="btn btn-outline-light dropdown-toggle d-flex align-items-center" type="button" id="pharmacistDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+               
+                <div class="user-info d-flex align-items-center">
+                    <i class="bi bi-person-circle user-icon me-1"></i>
+                    <span>@User.FindFirst("FullName")?.Value</span>
+                    <span class="ms-2 text-muted">(@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
+                </div>
+
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="pharmacistDropdown">
+                <li><a class="dropdown-item" asp-controller="Pharmacist" asp-action="Profile"><i class="fa-solid fa-user-gear me-2"></i>Profile</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                        <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Sidebar Toggle Button -->
+    <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar Panel -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-clinic-medical"></i> Ibhayi Pharmacy</h4>
+            <p>Prescription Management</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a asp-controller="Pharmacist" asp-action="Index"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+            <li><a asp-controller="Dispense" asp-action="Dispense"><i class="fas fa-prescription-bottle-alt"></i> <span>Dispense</span></a></li>
+            <li><a asp-controller="Pharmacist" asp-action="WalkIns"><i class="fas fa-walking"></i> <span>Walk-in</span></a></li>
+            <li><a asp-controller="Pharmacist" asp-action="Prescription" class="active"><i class="fas fa-file-prescription"></i> <span>Prescriptions</span></a></li>
+            <li><a asp-controller="Pharmacist" asp-action="Report"><i class="fas fa-chart-bar"></i> <span>Reports</span></a></li>
+            <li><hr></li>
+            <li><a asp-controller="Pharmacist" asp-action="Profile"><i class="fas fa-user-cog"></i> <span>Profile</span></a></li>
+            <li>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h3><i class="fas fa-file-prescription me-2"></i> Prescription Management</h3>
+                <p class="text-muted">View and manage all prescriptions</p>
+            </div>
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="filter-controls">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label>Status</label>
+                    <select class="form-select" id="filterStatus">
+                        <option value="">All Statuses</option>
+                        <option value="Walk-in">Walk-in</option>
+                        <option value="Ordered">Ordered</option>
+                        <option value="Ready">Ready</option>
+                        <option value="Collected">Collected</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label>Search Patient or Doctor</label>
+                    <input type="text" class="form-control" id="filterSearch" placeholder="Search patient or doctor...">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label>Date From</label>
+                    <input type="date" class="form-control" id="filterFrom">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label>Date To</label>
+                    <input type="date" class="form-control" id="filterTo">
+                </div>
+            </div>
+            <div class="text-end mb-3">
+                <button class="btn btn-secondary" id="btnFilter">Filter</button>
+                <button class="btn btn-outline-secondary" id="btnReset">Reset</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div id="prescriptionTable">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            @* <th>#</th> *@
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            <th>Medication</th>
+                            <th>Total Due</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prescriptionTableBody">
+                        @if (Model != null && Model.Count > 0)
+                        {
+                            foreach (var pres in Model)
+                            {
+                                <tr data-status="@pres.Status"
+                                    data-patient="@pres.CustomerName"
+                                    data-doctor="@pres.DoctorName"
+                                    data-date="@pres.PrescriptionDate.ToString("yyyy-MM-dd")"
+                                    data-total-due="@pres.TotalDue">
+                                  @*   <td>@pres.PrescriptionID</td> *@
+                                    <td>@pres.CustomerName</td>
+                                    <td>@pres.DoctorName</td>
+                                    <td>@pres.PrescriptionDate.ToString("dd MMM yyyy")</td>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(pres.MedicationNames))
+                                        {
+                                            foreach (var med in pres.MedicationNames.Split(','))
+                                            {
+                                                <span class="medication-badge">@med.Trim()</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No meds</span>
+                                        }
+                                    </td>
+                                    <td>R @pres.TotalDue.ToString("F2")</td>
+                                    <td>
+                                        <span class="prescription-status status-@pres.Status.ToLower().Replace(" ", "-")">@pres.Status</span>
+                                    </td>
+                                    <td>
+                                        <button type="button"
+                                                class="btn btn-sm btn-primary view-prescription-btn"
+                                                data-prescription-id="@pres.PrescriptionID">
+                                            View
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted">No prescriptions found.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-container">
+                <div class="pagination-info" id="paginationInfo">Showing 0 of 0 entries</div>
+                <nav>
+                    <ul class="pagination mb-0" id="paginationControls">
+                        <!-- Pagination buttons will be generated here -->
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Side Panel for Prescription Details -->
+    <div class="side-panel-overlay" id="sidePanelOverlay"></div>
+    <div class="side-panel" id="sidePanel">
+        <div class="side-panel-header">
+            <h5 id="panelTitle">Prescription Details</h5>
+            <button class="btn btn-sm btn-outline-light" onclick="closePrescriptionPanel()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="side-panel-content">
+            <div>
+                <p><strong>Patient:</strong> <span id="panelPatient"></span></p>
+
+                <p>
+                    <strong>Doctor:</strong>
+                    <select id="panelDoctor" class="form-select d-inline-block" style="width:auto;"></select>
+                </p>
+
+                <p><strong>Date:</strong> <span id="panelDate"></span></p>
+
+                <p>
+                    <strong>Status:</strong>
+                    <select id="panelStatus" class="form-select d-inline-block" style="width:auto;"></select>
+                </p>
+
+                <p>
+                    <strong>Prescription File:</strong>
+                    <a id="panelDocLink" href="#" target="_blank" class="me-2">View</a>
+                    <input type="file" id="panelDocUpload" class="form-control mt-1" />
+                </p>
+
+                <hr />
+
+                <p><strong>Medications, Instructions & Repeats:</strong></p>
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Medication</th>
+                            <th>Instruction</th>
+                            <th>Repeat Left</th>
+                        </tr>
+                    </thead>
+                    <tbody id="panelMedications"></tbody>
+                </table>
+
+                <p id="panelAllergiesWrapper">
+                    <strong>Allergies:</strong> <span id="panelAllergies"></span>
+                </p>
+                <p id="panelConflict" class="text-danger"><strong>⚠ Allergy Conflict Detected!</strong></p>
+            </div>
+        </div>
+        <div class="side-panel-footer">
+            <form id="updatePrescriptionForm" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="PrescriptionID" id="formPrescriptionID" value="" />
+                <input type="hidden" name="DoctorID" id="formDoctorID" value="" />
+                <input type="hidden" name="Status" id="formStatus" value="" />
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </form>
+            <button class="btn btn-outline-secondary" onclick="closePrescriptionPanel()">Close</button>
+        </div>
+    </div>
+
+    <!-- Side Panel Toggle Button -->
+    <button class="side-panel-toggle hidden" id="sidePanelToggle" onclick="togglePrescriptionPanel()">
+        <i class="fas fa-file-prescription"></i>
+    </button>
+
+    <!-- Standard Logout Modal (updated for blue–purple theme) -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-security">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="logoutModalLabel">
+                        <i class="fas fa-shield-alt me-2"></i> Security Logout
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="fas fa-lock text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h5>Confirm Security Logout</h5>
+                    <div class="alert security-alert mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Security Notice:</strong> After logout, back navigation will be disabled.
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary btn-security" id="confirmLogoutBtn">
+                        <i class="fas fa-sign-out-alt me-1"></i> Secure Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal for Prescription -->
+    <div class="modal fade" id="prescriptionLoadingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center p-4">
+                    <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h5>Saving Prescription...</h5>
+                    <p class="mb-0">Please wait while we process the prescription.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Toast for Prescription -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+        <div id="prescriptionSuccessToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-success text-white">
+                <strong class="me-auto">Success</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body">
+                <i class="fas fa-check-circle me-2 text-success"></i> Prescription saved successfully!
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const baseUploadsPath = '@Url.Content("~/uploads/prescriptions/")';
+ // ✅ Auto-detect base path (works locally and on server)
+    const isLocalhost = window.location.hostname.includes("localhost");
+    const basePath = isLocalhost ? '' : '/grp-04-10';
+
+    // ✅ Ensure login/logout/return URLs use correct base
+    const loginUrl = basePath + '@Url.Action("Login", "Home")';
+    const logoutUrl = basePath + '@Url.Action("Logout", "Home")';
+    const returnUrl = basePath + '@Url.Action("Index", "Home")';
+
+    // ✅ Custom configuration for this page
+    const customBlocker = new BackButtonBlocker({
+        loginUrl: loginUrl,
+        debug: true,
+        enabled: true
+    });
+    customBlocker.init();
+
+    // ✅ Fix logout handler with correct redirect target
+    document.getElementById('customLogoutBtn')?.addEventListener('click', function() {
+        SecurityUtils.submitLogout({
+            logoutUrl: logoutUrl,
+            returnUrl: returnUrl,
+            onSuccess: function() {
+                console.log('Custom logout successful');
+                // Force redirect to correct path (avoid double redirects)
+                window.location.href = returnUrl;
+            },
+            onError: function(error) {
+                console.error('Custom logout failed:', error);
+            }
+        });
+    });
+
+    // ✅ Optional: ensure the login redirect never drops basePath
+    if (window.location.pathname.startsWith('/Home/Login') && !isLocalhost && !window.location.pathname.startsWith('/grp-04-10')) {
+        const correctedUrl = '/grp-04-10' + window.location.pathname + window.location.search;
+        console.warn('Redirecting to corrected login path:', correctedUrl);
+        window.location.replace(correctedUrl);
+    }
+            // Pagination variables
+            const rowsPerPage = 15;
+            let currentPage = 1;
+            let totalPages = 1;
+            let allPrescriptions = [];
+            let filteredPrescriptions = [];
+
+            // Initialize the page
+            function initializePage() {
+                // Set default date values
+                const today = new Date();
+                const fiveDaysAgo = new Date();
+                fiveDaysAgo.setDate(today.getDate() - 5);
+
+                document.getElementById('filterFrom').value = fiveDaysAgo.toISOString().split('T')[0];
+                document.getElementById('filterTo').value = today.toISOString().split('T')[0];
+
+                // Collect all prescription rows
+                collectAllPrescriptions();
+
+                // Initialize pagination
+                updatePagination();
+            }
+
+            // Collect all prescription rows from the table
+            function collectAllPrescriptions() {
+                allPrescriptions = [];
+                const rows = document.querySelectorAll('#prescriptionTableBody tr');
+
+                rows.forEach(row => {
+                    // Skip the "no data" row
+                    if (!row.querySelector('td[colspan]')) {
+                        allPrescriptions.push({
+                            element: row,
+                            status: row.getAttribute('data-status'),
+                            patient: row.getAttribute('data-patient'),
+                            doctor: row.getAttribute('data-doctor'),
+                            date: row.getAttribute('data-date'),
+                            totalDue: parseFloat(row.getAttribute('data-total-due')) || 0
+                        });
+                    }
+                });
+
+                // Initialize filteredPrescriptions with all prescriptions
+                filteredPrescriptions = [...allPrescriptions];
+            }
+
+            // Filter prescriptions based on current filters
+            function filterPrescriptions() {
+                const statusFilter = document.getElementById('filterStatus').value.toLowerCase();
+                const searchFilter = document.getElementById('filterSearch').value.toLowerCase();
+                const dateFrom = document.getElementById('filterFrom').value;
+                const dateTo = document.getElementById('filterTo').value;
+
+                filteredPrescriptions = allPrescriptions.filter(pres => {
+                    let showRow = true;
+
+                    // Status filter
+                    if (statusFilter && !pres.status.toLowerCase().includes(statusFilter)) {
+                        showRow = false;
+                    }
+
+                    // Search filter (patient OR doctor)
+                    if (searchFilter) {
+                        const patientMatch = pres.patient.toLowerCase().includes(searchFilter);
+                        const doctorMatch = pres.doctor.toLowerCase().includes(searchFilter);
+                        if (!patientMatch && !doctorMatch) {
+                            showRow = false;
+                        }
+                    }
+
+                    // Date range filter
+                    if (dateFrom && pres.date < dateFrom) {
+                        showRow = false;
+                    }
+                    if (dateTo && pres.date > dateTo) {
+                        showRow = false;
+                    }
+
+                    return showRow;
+                });
+
+                // Update pagination after filtering
+                currentPage = 1;
+                updatePagination();
+
+                // Show message if no rows visible
+                const noDataRow = document.querySelector('#prescriptionTableBody tr td[colspan="8"]');
+                if (filteredPrescriptions.length === 0) {
+                    if (!noDataRow) {
+                        const newRow = document.createElement('tr');
+                        newRow.innerHTML = '<td colspan="8" class="text-center text-muted">No prescriptions found matching your criteria.</td>';
+                        document.getElementById('prescriptionTableBody').appendChild(newRow);
+                    }
+                } else if (noDataRow) {
+                    noDataRow.parentElement.remove();
+                }
+            }
+
+            // Reset filters
+            function resetFilters() {
+                document.getElementById('filterStatus').value = '';
+                document.getElementById('filterSearch').value = '';
+                document.getElementById('filterFrom').value = '';
+                document.getElementById('filterTo').value = '';
+
+                // Reset filteredPrescriptions to all prescriptions
+                filteredPrescriptions = [...allPrescriptions];
+
+                // Remove any "no data" rows that might have been added
+                const noDataRows = document.querySelectorAll('#prescriptionTableBody tr td[colspan="8"]');
+                noDataRows.forEach(row => {
+                    row.parentElement.remove();
+                });
+
+                // Update pagination after reset
+                currentPage = 1;
+                updatePagination();
+            }
+
+            // Update pagination controls
+            function updatePagination() {
+                totalPages = Math.ceil(filteredPrescriptions.length / rowsPerPage);
+
+                // Update pagination info
+                const startIndex = (currentPage - 1) * rowsPerPage;
+                const endIndex = Math.min(currentPage * rowsPerPage, filteredPrescriptions.length);
+                document.getElementById('paginationInfo').textContent =
+                    `Showing ${startIndex + 1} to ${endIndex} of ${filteredPrescriptions.length} entries`;
+
+                // Generate pagination buttons
+                const paginationControls = document.getElementById('paginationControls');
+                paginationControls.innerHTML = '';
+
+                // Previous button
+                const prevLi = document.createElement('li');
+                prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+                prevLi.innerHTML = `<a class="page-link" href="#" data-page="prev">Previous</a>`;
+                paginationControls.appendChild(prevLi);
+
+                // Page number buttons
+                const startPage = Math.max(1, currentPage - 2);
+                const endPage = Math.min(totalPages, currentPage + 2);
+
+                for (let i = startPage; i <= endPage; i++) {
+                    const pageLi = document.createElement('li');
+                    pageLi.className = `page-item ${i === currentPage ? 'active' : ''}`;
+                    pageLi.innerHTML = `<a class="page-link" href="#" data-page="${i}">${i}</a>`;
+                    paginationControls.appendChild(pageLi);
+                }
+
+                // Next button
+                const nextLi = document.createElement('li');
+                nextLi.className = `page-item ${currentPage === totalPages || totalPages === 0 ? 'disabled' : ''}`;
+                nextLi.innerHTML = `<a class="page-link" href="#" data-page="next">Next</a>`;
+                paginationControls.appendChild(nextLi);
+
+                // Apply pagination to current view
+                applyPagination();
+            }
+
+            // Apply pagination to visible rows
+            function applyPagination() {
+                // First, hide all prescriptions
+                allPrescriptions.forEach(pres => {
+                    pres.element.style.display = 'none';
+                });
+
+                // Then, show only the prescriptions for the current page
+                const startIndex = (currentPage - 1) * rowsPerPage;
+                const endIndex = Math.min(currentPage * rowsPerPage, filteredPrescriptions.length);
+
+                for (let i = startIndex; i < endIndex; i++) {
+                    if (filteredPrescriptions[i]) {
+                        filteredPrescriptions[i].element.style.display = '';
+                    }
+                }
+
+                // Update pagination info
+                document.getElementById('paginationInfo').textContent =
+                    `Showing ${startIndex + 1} to ${endIndex} of ${filteredPrescriptions.length} entries`;
+            }
+
+            // Define functions for side panel
+            function openPrescriptionPanel(id) {
+                loadPrescriptionDetails(id);
+            }
+
+            function closePrescriptionPanel() {
+                const sidePanel = document.getElementById('sidePanel');
+                const overlay = document.getElementById('sidePanelOverlay');
+                const toggleButton = document.getElementById('sidePanelToggle');
+
+                sidePanel.classList.remove('open');
+                overlay.style.display = 'none';
+                toggleButton.classList.remove('hidden');
+            }
+
+            function togglePrescriptionPanel() {
+                const sidePanel = document.getElementById('sidePanel');
+                const overlay = document.getElementById('sidePanelOverlay');
+                const toggleButton = document.getElementById('sidePanelToggle');
+
+                if (sidePanel.classList.contains('open')) {
+                    sidePanel.classList.remove('open');
+                    overlay.style.display = 'none';
+                    toggleButton.classList.remove('hidden');
+                } else {
+                    sidePanel.classList.add('open');
+                    overlay.style.display = 'block';
+                    toggleButton.classList.add('hidden');
+                }
+            }
+
+            // Form submission handler
+            async function handleFormSubmit(event) {
+                event.preventDefault(); // Prevent traditional form submission
+
+                console.log('Form submission intercepted for AJAX');
+
+                try {
+                    // Show loading state
+                    const submitBtn = event.target.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+                    submitBtn.disabled = true;
+
+                    // Get current values from dropdowns
+                    const prescriptionID = document.getElementById('formPrescriptionID').value;
+                    const newStatus = document.getElementById('panelStatus').value;
+                    const doctorID = document.getElementById('panelDoctor').value;
+
+                    // Create FormData object
+                    const formData = new FormData();
+                    formData.append('prescriptionID', prescriptionID);
+                    formData.append('newStatus', newStatus);
+                    formData.append('doctorID', doctorID);
+
+                    // Add file if selected
+                    const fileInput = document.getElementById('panelDocUpload');
+                    if (fileInput && fileInput.files.length > 0) {
+                        formData.append('prescriptionFile', fileInput.files[0]);
+                    }
+
+                    // Get anti-forgery token
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                    console.log('Sending AJAX request with data:', {
+                        prescriptionID,
+                        newStatus,
+                        doctorID,
+                        hasFile: fileInput && fileInput.files.length > 0
+                    });
+
+                    // Send AJAX request
+                    const response = await fetch('@Url.Action("UpdatePrescription", "Pharmacist")', {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'RequestVerificationToken': token
+                        }
+                    });
+
+                    console.log('Response received:', response.status);
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        console.log('Update successful:', result);
+
+                        // Show success message
+                        alert('Prescription updated successfully!');
+
+                        // Close the side panel
+                        closePrescriptionPanel();
+
+                        // Optional: Refresh the page to see updated data
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 1000);
+
+                    } else {
+                        const errorText = await response.text();
+                        throw new Error(`Server returned ${response.status}: ${errorText}`);
+                    }
+
+                } catch (error) {
+                    console.error('Error updating prescription:', error);
+                    alert('Error updating prescription: ' + error.message);
+                } finally {
+                    // Reset button state
+                    const submitBtn = event.target.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.innerHTML = 'Save Changes';
+                        submitBtn.disabled = false;
+                    }
+                }
+            }
+
+            // Load prescription details for side panel
+            async function loadPrescriptionDetails(id) {
+                try {
+                    console.log('Fetching prescription details for ID:', id);
+
+                    const res = await fetch('@Url.Action("GetPrescriptionDetails", "Pharmacist")?id=' + id);
+
+                    console.log('Response status:', res.status);
+
+                    if (!res.ok) {
+                        const errorText = await res.text();
+                        throw new Error(`HTTP ${res.status}: ${errorText}`);
+                    }
+
+                    const pres = await res.json();
+                    console.log('Prescription data:', pres);
+
+                    // Populate the side panel with data
+                    document.getElementById("panelTitle").innerText = "Prescription #" + pres.prescriptionID;
+                    document.getElementById("panelPatient").innerText = pres.customerName;
+                    document.getElementById("panelDate").innerText = new Date(pres.prescriptionDate).toLocaleDateString();
+
+                    // Doctor dropdown
+                    const doctorSelect = document.getElementById("panelDoctor");
+                    doctorSelect.innerHTML = '<option value="">Loading doctors...</option>';
+
+                    console.log('Fetching doctor list...');
+                    const docRes = await fetch('@Url.Action("GetDoctorList", "Pharmacist")');
+
+                    console.log('Doctor list response status:', docRes.status);
+
+                    if (!docRes.ok) {
+                        console.error('Failed to fetch doctors:', docRes.status, docRes.statusText);
+                        doctorSelect.innerHTML = '<option value="">Error loading doctors</option>';
+                    } else {
+                        const doctors = await docRes.json();
+                        console.log('Doctors data received:', doctors);
+
+                        // Clear and populate doctor dropdown
+                        doctorSelect.innerHTML = '';
+
+                        if (doctors && doctors.length > 0) {
+                            // Add a default option
+                            const defaultOption = document.createElement('option');
+                            defaultOption.value = "";
+                            defaultOption.textContent = "-- Select Doctor --";
+                            doctorSelect.appendChild(defaultOption);
+
+                            doctors.forEach(function(doc) {
+                                console.log('Processing doctor:', doc);
+                                const opt = document.createElement('option');
+                                opt.value = doc.doctorID;
+
+                                // Use DoctorName property
+                                const doctorName = doc.doctorName || `Doctor ${doc.doctorID}`;
+                                opt.textContent = doctorName;
+
+                                // Check if this doctor matches the prescription's doctor
+                                if (doc.doctorID == pres.doctorID) {
+                                    opt.selected = true;
+                                    console.log('Selected doctor:', doctorName);
+                                }
+                                doctorSelect.appendChild(opt);
+                            });
+                        } else {
+                            const noDoctorsOption = document.createElement('option');
+                            noDoctorsOption.value = "";
+                            noDoctorsOption.textContent = "No doctors available";
+                            doctorSelect.appendChild(noDoctorsOption);
+                            console.warn('No doctors returned from API');
+                        }
+                    }
+
+                    // Status dropdown
+                    const statusSelect = document.getElementById("panelStatus");
+                    statusSelect.innerHTML = '';
+                    ["Walk-in", "Ordered", "Ready", "Collected"]
+                        .forEach(function(s) {
+                            const opt = document.createElement('option');
+                            opt.value = s;
+                            opt.textContent = s;
+                            if (s === pres.status) opt.selected = true;
+                            statusSelect.appendChild(opt);
+                        });
+
+                    // File link - handle stored path correctly
+                    const docLink = document.getElementById("panelDocLink");
+
+                    if (pres.prescriptionFile) {
+                        console.log('Original file path from database:', pres.prescriptionFile);
+
+                        // Extract only the file name
+                        let fileName = pres.prescriptionFile.split(/[/\\]/).pop();
+                        console.log('Extracted filename:', fileName);
+
+                        // Build full URL using baseUploadsPath
+                        const correctPath = baseUploadsPath + fileName;
+                        docLink.href = correctPath;
+                        docLink.textContent = 'View Document';
+                        docLink.style.display = 'inline-block';
+                        docLink.target = '_blank';
+
+                        console.log('Final document URL:', correctPath);
+
+                        // Test if file exists
+                        fetch(correctPath)
+                            .then(response => {
+                                if (response.ok) {
+                                    console.log('✅ Document file exists and is accessible');
+                                } else {
+                                    console.warn('❌ Document file not found or inaccessible');
+                                }
+                            })
+                            .catch(err => {
+                                console.warn('Error checking document accessibility:', err);
+                            });
+
+                    } else {
+                        docLink.href = '#';
+                        docLink.textContent = 'No document available';
+                        docLink.style.display = 'inline-block';
+                        docLink.onclick = function(e) { e.preventDefault(); };
+                    }
+
+                    // Medications
+                    const medsBody = document.getElementById("panelMedications");
+                    medsBody.innerHTML = '';
+                    if (pres.medications && pres.medications.length > 0) {
+                        pres.medications.forEach(function(med) {
+                            const row = document.createElement("tr");
+                            row.innerHTML = `
+                                <td>${med.medicationName || 'N/A'}</td>
+                                <td>${med.instruction || '-'}</td>
+                                <td>${med.repeatLeft || 0}</td>
+                            `;
+                            medsBody.appendChild(row);
+                        });
+                    }
+
+                    // Allergies
+                    const allergiesWrapper = document.getElementById("panelAllergiesWrapper");
+                    if (pres.allergies && pres.allergies.length > 0) {
+                        allergiesWrapper.style.display = "block";
+                        document.getElementById("panelAllergies").innerText = pres.allergies.map(function(a) {
+                            return a.activeIngredientName || 'Unknown';
+                        }).join(", ");
+                    } else {
+                        allergiesWrapper.style.display = "none";
+                    }
+
+                    // Conflict
+                    document.getElementById("panelConflict").style.display = pres.hasAllergyConflict ? "block" : "none";
+
+                    // Set form data
+                    document.getElementById("formPrescriptionID").value = pres.prescriptionID;
+                    document.getElementById("formDoctorID").value = pres.doctorID;
+                    document.getElementById("formStatus").value = pres.status;
+
+                    // Show panel
+                    const sidePanel = document.getElementById('sidePanel');
+                    const overlay = document.getElementById('sidePanelOverlay');
+                    const toggleButton = document.getElementById('sidePanelToggle');
+
+                    sidePanel.classList.add('open');
+                    overlay.style.display = 'block';
+                    toggleButton.classList.add('hidden');
+
+                } catch (err) {
+                    console.error('Error loading prescription details:', err);
+                    alert("Could not load prescription details: " + err.message);
+                }
+            }
+
+            // Sidebar toggle functionality
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+
+            if (sidebarToggle && sidebar && mainContent) {
+                sidebarToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('collapsed');
+                    mainContent.classList.toggle('sidebar-collapsed');
+                });
+            }
+
+            // Filter button functionality
+            document.getElementById('btnFilter').addEventListener('click', filterPrescriptions);
+
+            // Reset button functionality
+            document.getElementById('btnReset').addEventListener('click', resetFilters);
+
+            // Overlay click event
+            const overlay = document.getElementById('sidePanelOverlay');
+            if (overlay) {
+                overlay.addEventListener('click', closePrescriptionPanel);
+            }
+
+            // Form submission handler
+            const updateForm = document.getElementById('updatePrescriptionForm');
+            if (updateForm) {
+                updateForm.addEventListener('submit', handleFormSubmit);
+            }
+
+            // View button click handlers
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('view-prescription-btn')) {
+                    const prescriptionId = e.target.getAttribute('data-prescription-id');
+                    openPrescriptionPanel(prescriptionId);
+                }
+            });
+
+            // Pagination button click handlers
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('page-link')) {
+                    e.preventDefault();
+                    const pageAction = e.target.getAttribute('data-page');
+
+                    if (pageAction === 'prev' && currentPage > 1) {
+                        currentPage--;
+                    } else if (pageAction === 'next' && currentPage < totalPages) {
+                        currentPage++;
+                    } else if (!isNaN(pageAction)) {
+                        currentPage = parseInt(pageAction);
+                    }
+
+                    updatePagination();
+                }
+            });
+
+            // Call initialization
+            initializePage();
+
+            // Set openPrescriptionPanel to use the actual implementation
+            window.openPrescriptionPanel = loadPrescriptionDetails;
+        });
+    </script>
+</body>
+</html>

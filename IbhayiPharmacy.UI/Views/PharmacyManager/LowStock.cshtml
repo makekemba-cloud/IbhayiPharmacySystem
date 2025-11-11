@@ -1,0 +1,613 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Level - Ibhayi Pharmacy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/PharmacyManager/DashBoard.css" asp-append-version="true" />
+
+    <style>
+        /* Main layout */
+        body {
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+        }
+
+        /* Blue Top Header */
+        .top-header {
+            background-color: #0066cc;
+            color: white;
+            padding: 15px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            z-index: 999;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Sidebar Toggle Button */
+        .sidebar-toggle {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            background-color: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 998;
+            transition: all 0.3s;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            width: 250px;
+            height: calc(100vh - 60px);
+            background-color: #2c3e50;
+            color: white;
+            transition: all 0.3s;
+            z-index: 997;
+            overflow-y: auto;
+        }
+
+            .sidebar.collapsed {
+                left: -250px;
+            }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #34495e;
+            text-align: center;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+            .sidebar-menu li {
+                border-bottom: 1px solid #34495e;
+            }
+
+            .sidebar-menu a {
+                display: flex;
+                align-items: center;
+                padding: 15px 20px;
+                color: #bdc3c7;
+                text-decoration: none;
+                transition: all 0.3s;
+            }
+
+                .sidebar-menu a:hover, .sidebar-menu a.active {
+                    background-color: #34495e;
+                    color: white;
+                }
+
+            .sidebar-menu i {
+                width: 25px;
+                margin-right: 10px;
+            }
+
+        /* Main content */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            margin-top: 60px;
+            transition: margin-left 0.3s;
+        }
+
+            .main-content.expanded {
+                margin-left: 0;
+            }
+
+        /* Table styling */
+        .table th {
+            background-color: #f0f4f8;
+            font-weight: 600;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: rgba(0, 102, 204, 0.05);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #0066cc;
+            border-radius: 4px;
+        }
+
+        /* Card styling */
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: none;
+            transition: transform 0.3s;
+        }
+
+            .card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+            }
+
+        /* Input styling */
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            padding: 10px 15px;
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: #0066cc;
+                box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+            }
+
+        /* Button styling */
+        .btn-primary {
+            background-color: #0066cc;
+            border-color: #0066cc;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-primary:hover {
+                background-color: #0052a3;
+                border-color: #0052a3;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            }
+
+        .btn-place-order {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            border-radius: 50px;
+            padding: 12px 25px;
+            font-weight: 600;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Badges */
+        .badge {
+            padding: 5px 10px;
+            font-weight: 500;
+            border-radius: 6px;
+        }
+
+        /* Responsive adjustments */
+   
+
+        {
+            margin-left: 0;
+            padding: 15px;
+        }
+
+        .sidebar {
+            left: -250px;
+        }
+
+            .sidebar.collapsed {
+                left: 0;
+            }
+
+        .btn-place-order {
+            position: static;
+            width: 100%;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="d-flex align-items-center">
+            <h5 class="mb-0"><i class="fas fa-box-open me-2"></i> Stock Levels</h5>
+        </div>
+        <div class="user-info">
+            <i class="bi bi-person-circle user-icon"></i>
+            <span>Pharmacy Manager</span>
+        </div>
+    </div>
+
+    <!-- Sidebar Toggle Button -->
+    <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-clinic-medical"></i> Ibhayi Pharmacy</h4>
+            <p>Prescription Management</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a asp-controller="PharmacyManager" asp-action="PharmacyManagerDashBoard"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+            <li><a asp-controller="PharmacyManager" asp-action="StockLevel" class="active"><i class="fas fa-box-open"></i> <span>Stock Levels</span></a></li>
+            <li><a asp-controller="PharmacyManager" asp-action="CurrentOrders"><i class="fas fa-clipboard-list"></i> <span>Current Orders</span></a></li>
+            <li><a asp-controller="PharmacyManager" asp-action="LowStock"><i class="fas fa-exclamation-circle"></i> <span>Low Stock</span></a></li>
+            <li><hr></li>
+            <li><a asp-controller="PharmacyManager" asp-action="Profile"><i class="fas fa-user-cog"></i> <span>Profile</span></a></li>
+            <li>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="logoutModalLabel">
+                        <i class="fas fa-sign-out-alt me-2"></i> Confirm Logout
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="fas fa-question-circle text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h5>Are you sure you want to logout?</h5>
+                    <p class="text-muted">You'll need to sign in again to access the system.</p>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </button>
+                    <form id="logoutForm" asp-area="Identity" asp-page="/Account/Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Home")" />
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-sign-out-alt me-1"></i> Yes, Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-box-open me-2"></i> Stock Level Management</h2>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" class="form-control" placeholder="Search medication..." id="searchInput">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-truck"></i></span>
+                    <select class="form-select" id="supplierFilter">
+                        <option value="" selected>All Suppliers</option>
+                        <option value="MediSupplies">MediSupplies</option>
+                        <option value="PharmaDistro">PharmaDistro</option>
+                        <option value="HealthSource">HealthSource</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Level Table -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i> Medication Stock Levels</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Medication</th>
+                                <th>Schedule</th>
+                                <th>Current Stock</th>
+                                <th>Re-Order Level</th>
+                                <th>Supplier</th>
+                                <th>Quantity to Order</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stockTableBody">
+                            <tr class="table-warning">
+                                <td>Amoxicillin 500mg Capsules</td>
+                                <td><span class="badge bg-secondary">4</span></td>
+                                <td>5</td>
+                                <td>15</td>
+                                <td>MediSupplies</td>
+                                <td><input type="number" class="form-control quantity-input" value="30" min="0"></td>
+                            </tr>
+                            <tr class="table-warning">
+                                <td>Paracetamol 500mg Tablets</td>
+                                <td><span class="badge bg-secondary">1</span></td>
+                                <td>12</td>
+                                <td>20</td>
+                                <td>MediSupplies</td>
+                                <td><input type="number" class="form-control quantity-input" value="100" min="0"></td>
+                            </tr>
+                            <tr class="table-danger">
+                                <td>Ibuprofen 200mg Tablets</td>
+                                <td><span class="badge bg-secondary">1</span></td>
+                                <td>3</td>
+                                <td>10</td>
+                                <td>PharmaDistro</td>
+                                <td><input type="number" class="form-control quantity-input" value="50" min="0"></td>
+                            </tr>
+                            <tr>
+                                <td>Vitamin C 1000mg Tablets</td>
+                                <td><span class="badge bg-secondary">0</span></td>
+                                <td>25</td>
+                                <td>20</td>
+                                <td>HealthSource</td>
+                                <td><input type="number" class="form-control quantity-input" value="0" min="0"></td>
+                            </tr>
+                            <tr>
+                                <td>Lisinopril 10mg Tablets</td>
+                                <td><span class="badge bg-secondary">4</span></td>
+                                <td>18</td>
+                                <td>15</td>
+                                <td>MediSupplies</td>
+                                <td><input type="number" class="form-control quantity-input" value="0" min="0"></td>
+                            </tr>
+                            <tr class="table-warning">
+                                <td>Atorvastatin 20mg Tablets</td>
+                                <td><span class="badge bg-secondary">4</span></td>
+                                <td>8</td>
+                                <td>10</td>
+                                <td>PharmaDistro</td>
+                                <td><input type="number" class="form-control quantity-input" value="25" min="0"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="card mt-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="fas fa-clipboard-list me-2"></i> Order Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="d-flex justify-content-between">
+                            <span>Total Items to Order:</span>
+                            <strong id="totalItems">3</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex justify-content-between">
+                            <span>Total Quantity:</span>
+                            <strong id="totalQuantity">180</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex justify-content-between">
+                            <span>Estimated Cost:</span>
+                            <strong id="estimatedCost">R 2,450.00</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Place Order Button -->
+        <button class="btn btn-primary btn-place-order" data-bs-toggle="modal" data-bs-target="#orderConfirmationModal">
+            <i class="fas fa-paper-plane me-2"></i> Place Order
+        </button>
+    </div>
+
+    <!-- Order Confirmation Modal -->
+    <div class="modal fade" id="orderConfirmationModal" tabindex="-1" aria-labelledby="orderConfirmationModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="orderConfirmationModalLabel">
+                        <i class="fas fa-shopping-cart me-2"></i> Confirm Order
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to place this order?</p>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Order Summary:</strong> 3 items, 180 units, R 2,450.00
+                    </div>
+                    <p class="text-muted">This order will be sent to the respective suppliers for processing.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary" id="confirmOrderBtn">
+                        <i class="fas fa-check me-1"></i> Confirm Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sidebar toggle functionality
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+
+            sidebarToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('collapsed');
+                const icon = this.querySelector('i');
+                if (sidebar.classList.contains('collapsed')) {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                } else {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                }
+                localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+            });
+
+            // Initialize sidebar state
+            if (localStorage.getItem('sidebarCollapsed') === 'true') {
+                sidebar.classList.add('collapsed');
+                sidebarToggle.querySelector('i').classList.add('fa-bars');
+                sidebarToggle.querySelector('i').classList.remove('fa-times');
+            }
+
+            // Handle logout form submission
+            const logoutForm = document.getElementById('logoutForm');
+            if (logoutForm) {
+                logoutForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    // Submit the form via fetch
+                    fetch(this.action, {
+                        method: 'POST',
+                        headers: {
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value,
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: new URLSearchParams(new FormData(this))
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            localStorage.clear();
+                            sessionStorage.clear();
+                            window.location.href = '@Url.Action("Index", "Home")';
+                        } else {
+                            console.error('Logout failed');
+                            window.location.href = '@Url.Action("Index", "Home")';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Logout error:', error);
+                        window.location.href = '@Url.Action("Index", "Home")';
+                    });
+                });
+            }
+
+            // Search and filter functionality
+            const searchInput = document.getElementById('searchInput');
+            const supplierFilter = document.getElementById('supplierFilter');
+            const stockTableBody = document.getElementById('stockTableBody');
+            const quantityInputs = document.querySelectorAll('.quantity-input');
+
+            // Update order summary
+            function updateOrderSummary() {
+                let totalItems = 0;
+                let totalQuantity = 0;
+
+                quantityInputs.forEach(input => {
+                    const qty = parseInt(input.value) || 0;
+                    if (qty > 0) {
+                        totalItems++;
+                        totalQuantity += qty;
+                    }
+                });
+
+                document.getElementById('totalItems').textContent = totalItems;
+                document.getElementById('totalQuantity').textContent = totalQuantity;
+
+                // Calculate estimated cost (this would come from server in real app)
+                const estimatedCost = totalQuantity * 13.61; // Sample calculation
+                document.getElementById('estimatedCost').textContent = 'R ' + estimatedCost.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+            }
+
+            // Add event listeners to quantity inputs
+            quantityInputs.forEach(input => {
+                input.addEventListener('change', updateOrderSummary);
+            });
+
+            // Search and filter functionality
+            function filterTable() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const supplier = supplierFilter.value;
+                const rows = stockTableBody.getElementsByTagName('tr');
+
+                for (let row of rows) {
+                    const medication = row.cells[0].textContent.toLowerCase();
+                    const rowSupplier = row.cells[4].textContent;
+
+                    const matchesSearch = medication.includes(searchTerm);
+                    const matchesSupplier = !supplier || rowSupplier === supplier;
+
+                    if (matchesSearch && matchesSupplier) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                }
+            }
+
+            searchInput.addEventListener('input', filterTable);
+            supplierFilter.addEventListener('change', filterTable);
+
+            // Order confirmation
+            const confirmOrderBtn = document.getElementById('confirmOrderBtn');
+            confirmOrderBtn.addEventListener('click', function() {
+                // In a real application, this would send the order to the server
+                alert('Order placed successfully!');
+
+                // Close the modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('orderConfirmationModal'));
+                modal.hide();
+
+                // Reset quantities
+                quantityInputs.forEach(input => {
+                    input.value = 0;
+                });
+                updateOrderSummary();
+            });
+        });
+    </script>
+</body>
+</html>

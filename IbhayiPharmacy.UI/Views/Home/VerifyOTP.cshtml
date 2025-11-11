@@ -1,0 +1,110 @@
+﻿@model IbhayiPharmacy.Data.Models.PharmacyManager.VerifyOTPViewModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enter OTP - Ibhayi Pharmacy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 400px;
+        }
+
+        .title {
+            color: #0066cc;
+            font-weight: 700;
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #666;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .btn {
+            width: 100%;
+            background-color: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .btn:hover {
+                background-color: #0052a3;
+            }
+
+        .error-message {
+            color: #ff4d4f;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .text-danger,
+        .field-validation-error,
+        .validation-summary,
+        .validation-summary-errors li {
+            color: red !important;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1 class="title">Enter OTP</h1>
+        <p class="subtitle">Enter the 6-digit code sent to your email.</p>
+
+        @if (TempData["msg"] == null)
+        {
+            <div class="text-danger text-center" role="alert" style="font-weight: bold; margin-bottom: 15px;">
+                @TempData["msg"]
+            </div>
+        }
+        
+        
+
+        <form asp-action="VerifyOTP" method="post">
+            <input type="hidden" asp-for="Username" />
+            <input asp-for="OTPCode" class="input-field" placeholder="Enter OTP" maxlength="6"  />
+            <span asp-validation-for="OTPCode"></span>
+            <button type="submit" class="btn">Verify OTP</button>
+        </form>
+    </div>
+</body>
+</html>

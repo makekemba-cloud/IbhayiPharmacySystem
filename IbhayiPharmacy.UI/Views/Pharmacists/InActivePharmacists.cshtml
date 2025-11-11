@@ -1,0 +1,505 @@
+﻿@{
+    Layout = null;
+}
+@model IEnumerable<IbhayiPharmacy.Data.Models.PharmacyManager.Pharmacist>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InActive Pharmacists - Ibhayi Pharmacy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/PharmacyManager/DashBoard.css" asp-append-version="true" />
+
+    <style>
+        /* Main layout - Consistent with all previous pages */
+        body {
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+        }
+
+        /* Blue Top Header - Same as all pages */
+        .top-header {
+            background-color: #0066cc;
+            color: white;
+            padding: 15px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            z-index: 999;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Main content - Same structure */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            margin-top: 60px;
+            transition: margin-left 0.3s;
+        }
+
+            .main-content.expanded {
+                margin-left: 0;
+            }
+
+        /* Card styles - Matching all designs */
+        .pharmacy-card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: none;
+        }
+
+        .pharmacy-header {
+            background-color: #0066cc;
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+        }
+
+        /* Custom scrollbar - Consistent styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #0066cc;
+            border-radius: 4px;
+        }
+
+        /* Pharmacist cards - Same hover effect */
+        .pharmacist-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid #0066cc;
+            height: 100%;
+        }
+
+            .pharmacist-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 5px 15px rgba(0, 102, 204, 0.1);
+            }
+
+        /* Status badges - Same style */
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 5px 8px;
+        }
+
+        /* Search container - Identical to other pages */
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+            .search-container .search-icon {
+                position: absolute;
+                left: 15px;
+                top: 12px;
+                color: #6c757d;
+            }
+
+            .search-container input {
+                padding-left: 40px;
+            }
+
+        /* Action buttons - Same styling */
+        .action-buttons .btn {
+            margin-right: 8px;
+            min-width: 100px;
+        }
+
+        /* Table styles - Matching previous tables */
+        .table-responsive {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .table thead {
+            background-color: #0066cc;
+            color: white;
+        }
+
+        .table th {
+            font-weight: 500;
+        }
+
+        /* Pagination - Same as all pages */
+        .pagination .page-item.active .page-link {
+            background-color: #0066cc;
+            border-color: #0066cc;
+        }
+
+        .pagination .page-link {
+            color: #0066cc;
+        }
+
+        /* Detail items - Consistent with other pages */
+        .detail-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+            .detail-item:last-child {
+                border-bottom: none;
+            }
+
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .detail-value {
+            color: #333;
+        }
+
+        /* Pharmacist-specific additions with consistent styling */
+        .specialty-badge {
+            font-size: 0.7rem;
+            margin-right: 4px;
+            margin-bottom: 4px;
+            background-color: #f8f9fa;
+            color: #212529;
+            border: 1px solid #dee2e6;
+        }
+
+        /* Search input group styling - Updated to match Doctors page */
+        .input-group {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+            .input-group .form-control {
+                border: 1px solid #ced4da;
+                border-right: none;
+                padding: 12px 15px;
+                font-size: 14px;
+                height: 45px;
+            }
+
+                .input-group .form-control:focus {
+                    border-color: #0066cc;
+                    box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+                }
+
+            .input-group .btn {
+                border-radius: 0 8px 8px 0;
+                padding: 12px 20px;
+                height: 45px;
+                background-color: #0066cc;
+                border-color: #0066cc;
+                transition: all 0.3s ease;
+                margin-right: 5px;
+            }
+
+                .input-group .btn:hover {
+                    background-color: #0052a3;
+                    border-color: #0052a3;
+                    transform: translateY(-1px);
+                    box-shadow: 0 4px 8px rgba(0, 102, 204, 0.3);
+                }
+
+        /* Empty state styling */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header - Same as all pages -->
+    <div class="top-header">
+        <div class="d-flex align-items-center">
+            <h5 class="mb-0"><i class="fas fa-users me-2"></i> InActive Pharmacists</h5>
+        </div>
+        <div class="user-info">
+            <i class="bi bi-person-circle user-icon"></i>
+            <span>@User.FindFirst("FullName")?.Value</span>
+            <span class="ms-2 text-muted">(@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
+        </div>
+    </div>
+
+    <!-- Sidebar Toggle Button - Identical -->
+    <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar Panel - Same structure and styling -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-clinic-medical"></i> Ibhayi Pharmacy</h4>
+            <p>Prescription Management</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a asp-controller="PharmacyManager" asp-action="PharmacyManagerDashBoard"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+            <li><a asp-controller="PharmacyManager" asp-action="PharmacyDetails"><i class="fas fa-prescription-bottle-alt"></i> <span>Pharmacy Details</span></a></li>
+            <li><a asp-controller="ActiveIngredient" asp-action="ActiveIngredients"><i class="fas fa-flask"></i> <span>Active Ingredients</span></a></li>
+            <li><a asp-controller="DosageForm" asp-action="DosageForm"><i class="fas fa-capsules"></i> <span>Dosage Form Records</span></a></li>
+            <li><a asp-controller="Supplier" asp-action="MedicationSupplierRecords"><i class="fas fa-truck"></i> <span>Medication Supplier Records</span></a></li>
+            <li><a asp-controller="Medication" asp-action="Medication"><i class="fas fa-pills"></i> <span>Medication</span></a></li>
+            <li><a asp-controller="Doctor" asp-action="Doctors"><i class="fas fa-user-md"></i> <span>Doctors</span></a></li>
+            <li><a asp-controller="Pharmacists" asp-action="Pharmacists" class="active"><i class="fas fa-users"></i> <span>Pharmacists</span></a></li>
+            <li><a asp-controller="PharmacyManager" asp-action="StockLevel"><i class="fas fa-boxes"></i> <span>Stock Levels</span></a></li>
+            <li><a asp-controller="PharmacyManager" asp-action="Orders"><i class="fas fa-shopping-cart"></i> Orders</a></li>
+            <li><a asp-controller="PharmacyManager" asp-action="Reports"><i class="fas fa-chart-bar"></i> <span>Reports</span></a></li>
+            <li><hr></li>
+            <li><a asp-controller="PharmacyManager" asp-action="Profile"><i class="fas fa-user-cog"></i> <span>Profile</span></a></li>
+            <li>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <!-- Logout Confirmation Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="logoutModalLabel">
+                        <i class="fas fa-sign-out-alt me-2"></i> Confirm Logout
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="fas fa-question-circle text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h5>Are you sure you want to logout?</h5>
+                    <p class="text-muted">You'll need to sign in again to access the system.</p>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </button>
+                    <form id="logoutForm" asp-area="Identity" asp-page="/Account/Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Home")" />
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-sign-out-alt me-1"></i> Yes, Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Main Content - Same layout structure -->
+    <div class="main-content" id="mainContent">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-users me-2"></i> InActive Pharmacists Management</h2>
+            <a asp-controller="Pharmacists" asp-action="Pharmacists" class="btn btn-secondary">
+                <i class=""></i> Active Pharmacists
+            </a>
+        </div>
+
+        <!-- Search and Filter Row - Updated to match Doctors page styling -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <form asp-action="InActivePharmacists" method="get">
+                    <div class="input-group">
+                        <input type="text" name="searchTerm" value="@Context.Request.Query["searchTerm"]"
+                               class="form-control" placeholder="Search pharmacists by name, surname, practice number, or email">
+                        <button class="btn btn-primary" type="submit">
+                            <i class="fas fa-search me-1"></i> Search
+                        </button>
+                        <a class="btn btn-primary" type="button" asp-action="InActivePharmacists" asp-controller="Pharmacists" id="reloadBtn">
+                            <i class="fas fa-sync-alt me-1"></i> Reload
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        @if (TempData["msg1"] != null)
+        {
+            <div class="text-danger mt-3">
+                <i class="fas fa-exclamation-circle me-2"></i> @TempData["msg1"]
+            </div>
+
+        }
+        @{
+            TempData.Remove("msg1");
+        }
+
+        <!-- Pharmacists Table - Same styling as other pages -->
+        <div class="card pharmacy-card mb-4">
+            <div class="card-header pharmacy-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i> InActive Pharmacists List</h5>
+            </div>
+
+            <div class="card-body">
+                @if (!Model.Any())
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-users empty-state-icon"></i>
+                        <h4>No Inactive Pharmacists Found</h4>
+                        <p>There are currently no inactive pharmacists to display.</p>
+                        <a asp-controller="Pharmacists" asp-action="Pharmacists" class="btn btn-secondary mt-3">
+                            <i class=""></i> Active Pharmacists
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Surname</th>
+                                    <th>Practice Number</th>
+                                    <th>Contact Number</th>
+                                    <th>Email</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var pharmacist in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@pharmacist.Name</strong>
+                                        </td>
+                                        <td>@pharmacist.Surname</td>
+                                        <td>@pharmacist.HCRN</td>
+                                        <td>@pharmacist.CellphoneNumber</td>
+                                        <td>@pharmacist.Email</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <form asp-action="RestorePharmacist" method="post" style="display:inline;">
+                                                    <input type="hidden" name="pharmacistID" value="@pharmacist.PharmacistID" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                        <i class=""></i> Restore
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination - Same as all pages -->
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                                <a class="page-link" href="@Url.Action("InActivePharmacists", new { page = ViewBag.CurrentPage - 1, searchTerm = ViewBag.SearchTerm })">Previous</a>
+                            </li>
+
+                            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                    <a class="page-link" href="@Url.Action("InActivePharmacists", new { page = i, searchTerm = ViewBag.SearchTerm })">@i</a>
+                                </li>
+                            }
+
+                            <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                                <a class="page-link" href="@Url.Action("InActivePharmacists", new { page = ViewBag.CurrentPage + 1, searchTerm = ViewBag.SearchTerm })">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const mainContent = document.getElementById('mainContent');
+
+            // Toggle sidebar - Same functionality as all pages
+            sidebarToggle.addEventListener('click', function () {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+
+                // Change icon based on state
+                const icon = this.querySelector('i');
+                if (sidebar.classList.contains('collapsed')) {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                } else {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                }
+
+                // Store preference
+                localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+            });
+
+            // Initialize state
+            if (localStorage.getItem('sidebarCollapsed') === 'true') {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+                sidebarToggle.querySelector('i').classList.add('fa-bars');
+                sidebarToggle.querySelector('i').classList.remove('fa-times');
+            }
+
+            // Handle logout form submission
+            const logoutForm = document.getElementById('logoutForm');
+            if (logoutForm) {
+                logoutForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+
+                    // Submit the form via fetch
+                    fetch(this.action, {
+                        method: 'POST',
+                        headers: {
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value,
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: new URLSearchParams(new FormData(this))
+                    })
+                        .then(response => {
+                            if (response.ok) {
+                                // Clear storage and redirect
+                                localStorage.clear();
+                                sessionStorage.clear();
+                                window.location.href = '@Url.Action("Index", "Home")';
+                            } else {
+                                console.error('Logout failed');
+                                window.location.href = '@Url.Action("Index", "Home")';
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Logout error:', error);
+                            window.location.href = '@Url.Action("Index", "Home")';
+                        });
+                });
+            }
+        });
+    </script>
+</body>
+</html>

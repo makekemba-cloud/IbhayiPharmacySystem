@@ -1,0 +1,1362 @@
+﻿@model IbhayiPharmacy.Data.Models.Pharmacist.DispensePrescriptionModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+    <!-- Your other meta tags, title, etc. -->
+    <!-- Include the security script -->
+    <script src="~/js/security.js" asp-append-version="true"></script>
+    <title>Dispense Prescriptions - Ibhayi Pharmacy</title>
+    <link rel="icon" type="image/png" href="~/images/pharmacy-sign.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/Pharmacist/index.css" asp-append-version="true" />
+    <style>
+        /* Main Layout */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 0;
+        }
+        /* Responsive inputs when document viewer is open */
+        .main-content.with-document .row .col-md-8,
+        .main-content.with-document .row .col-md-4 {
+            flex: 0 0 auto;
+            width: 100%;
+        }
+
+        .main-content.with-document .select2-container {
+            max-width: 100% !important;
+        }
+
+        .main-content.with-document .form-control,
+        .main-content.with-document .form-select {
+            max-width: 100%;
+        }
+
+     
+
+        .main-content.with-document .row .col-md-4 {
+            flex: 0 0 auto;
+            width: 33.33333333%;
+        }
+
+        }
+
+        /* Ensure error messages are hidden by default */
+        .invalid-feedback {
+            display: none;
+        }
+
+        .is-invalid ~ .invalid-feedback {
+            display: block;
+        }
+        .top-header {
+            background-color: #0066cc;
+            color: white;
+            padding: 15px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            z-index: 999;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+
+        /* Main content */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            margin-top: 60px;
+            transition: margin-left 0.3s;
+            flex: 1;
+        }
+
+        .sidebar.collapsed + .main-content {
+            margin-left: 60px;
+            padding: 30px;
+            margin-top: 60px;
+            transition: margin-left 0.3s;
+        }
+
+        /* Document Viewer */
+        .document-viewer {
+            position: fixed;
+            right: -600px;
+            top: 60px;
+            width: 600px;
+            height: calc(100vh - 60px);
+            background-color: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #ddd;
+        }
+
+            .document-viewer.open {
+                right: 0;
+            }
+
+        .main-content.with-document {
+            margin-right: 600px;
+        }
+
+        .document-toggle {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 1050;
+            background: #0066cc;
+            color: white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+            .document-toggle:hover {
+                background: #0055aa;
+                transform: scale(1.1);
+            }
+
+        .document-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            background: #f8f9fa;
+        }
+
+        .document-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .document-toolbar {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+
+        .document-content {
+            flex: 1;
+            overflow: auto;
+            padding: 20px;
+        }
+
+        .document-preview-container {
+            width: 100%;
+            height: 100%;
+            border: 1px solid #ddd;
+            background: #f8f8f8;
+        }
+
+        .document-preview {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+            .document-preview img {
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+            }
+
+            .document-preview iframe {
+                width: 100%;
+                height: 100%;
+                border: none;
+            }
+
+        .document-preview-placeholder {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+            .document-preview-placeholder i {
+                font-size: 3rem;
+                margin-bottom: 15px;
+                color: #0066cc;
+            }
+
+        /* Cards */
+        .stat-card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            height: 100%;
+            border: none;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+            }
+
+            .stat-card .card-body {
+                padding: 20px;
+            }
+
+            .stat-card i {
+                font-size: 2rem;
+                margin-bottom: 15px;
+            }
+
+        .allergy-alert {
+            border-left: 4px solid #dc3545;
+        }
+
+        .doctor-section {
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-check-input:checked {
+            background-color: #0066cc;
+            border-color: #0066cc;
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+        }
+
+        .table-active {
+            background-color: #e3f2fd !important;
+            border-left: 4px solid #0066cc;
+        }
+
+        /* Select2 customization */
+        .select2-container--default .select2-selection--single {
+            border: 1px solid #ced4da;
+            height: 38px;
+            padding: 5px;
+        }
+
+        .medication-row {
+            transition: all 0.3s ease;
+        }
+
+            .medication-row:hover {
+                background-color: #f8f9fa;
+            }
+
+        .required::after {
+            content: " *";
+            color: #dc3545;
+        }
+
+        .is-invalid {
+            border-color: #dc3545 !important;
+        }
+
+        .invalid-feedback {
+            display: block;
+            width: 100%;
+            margin-top: 0.25rem;
+            font-size: 0.875em;
+            color: #dc3545;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        /* Override default yellow warning colors for logout modal */
+        .modal-security .modal-header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #6f42c1 100%);
+            color: #fff !important;
+            border-bottom: none;
+        }
+
+        .modal-security .btn-security {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            color: #fff;
+            border: none;
+            transition: 0.3s ease-in-out;
+        }
+
+            .modal-security .btn-security:hover {
+                background: linear-gradient(135deg, #6610f2 0%, #007bff 100%);
+                transform: translateY(-1px);
+            }
+
+        /* Adjust alert color to fit the blue theme */
+        .security-alert {
+            border-left: 4px solid #6f42c1;
+            background-color: #eef3ff;
+            border-radius: 8px;
+        }
+
+
+        /* Navigation blocked toast/message */
+        .navigation-blocked-message {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        /* Security modal enhancements */
+        .modal-security .modal-header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #6f42c1 100%); /* blue → purple */
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .modal-security .modal-body {
+            background-color: #f8f9fb;
+            color: #333;
+        }
+
+        /* Security warning badges */
+        .security-badge {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Secure session indicators */
+        .session-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.5rem;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Active session = glowing blue */
+        .session-active {
+            background-color: #17a2b8;
+            box-shadow: 0 0 10px rgba(23, 162, 184, 0.8);
+            animation: pulse-blue 2s infinite;
+        }
+
+        /* Inactive session = greyed out */
+        .session-inactive {
+            background-color: #6c757d;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="d-flex align-items-center">
+            <h5 class="mb-0"><i class="fas fa-prescription-bottle-alt me-2"></i> Dispense Prescriptions</h5>
+        </div>
+        <!-- Pharmacist Info Dropdown -->
+        <div class="dropdown">
+            <button class="btn btn-outline-light dropdown-toggle d-flex align-items-center" type="button" id="pharmacistDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+           
+                <div class="user-info d-flex align-items-center">
+                    <i class="bi bi-person-circle user-icon me-1"></i>
+                    <span>@User.FindFirst("FullName")?.Value</span>
+                    <span class="ms-2 text-muted">(@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
+                </div>
+
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="pharmacistDropdown">
+                <li><a class="dropdown-item" asp-controller="Pharmacist" asp-action="Profile"><i class="fa-solid fa-user-gear me-2"></i>Profile</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                        <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Sidebar Toggle -->
+    <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-clinic-medical"></i> Ibhayi Pharmacy</h4>
+            <p>Prescription Management</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a asp-controller="Pharmacist" asp-action="Index"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+            <li><a asp-controller="Dispense" asp-action="Dispense" class="active"><i class="fas fa-prescription-bottle-alt"></i> <span>Dispense</span></a></li>
+            <li><a asp-controller="Pharmacist" asp-action="WalkIns"><i class="fas fa-walking"></i> <span>Walk-in</span></a></li>
+            <li><a asp-controller="Pharmacist" asp-action="Prescription"><i class="fas fa-file-prescription"></i> <span>Prescriptions</span></a></li>
+            <li><a asp-controller="Pharmacist" asp-action="Report"><i class="fas fa-chart-bar"></i> <span>Reports</span></a></li>
+            <li><hr></li>
+            <li><a asp-controller="Pharmacist" asp-action="Profile"><i class="fas fa-user-cog"></i> <span>Profile</span></a></li>
+            <li>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Document Viewer -->
+    <div class="document-viewer" id="documentViewer">
+        <div class="document-header">
+            <h4><i class="fas fa-file-prescription me-2"></i> Prescription Document</h4>
+            <button class="document-close" id="documentClose">&times;</button>
+        </div>
+        <div class="document-toolbar">
+            <button class="btn btn-sm btn-outline-secondary" id="zoomInBtn">
+                <i class="fas fa-search-plus"></i> Zoom In
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" id="zoomOutBtn">
+                <i class="fas fa-search-minus"></i> Zoom Out
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" id="zoomResetBtn">
+                <i class="fas fa-expand"></i> Reset
+            </button>
+        </div>
+        <div class="document-content">
+            <div class="document-preview-container">
+                <div class="document-preview" id="documentPreview">
+                    <div class="document-preview-placeholder">
+                        <i class="fas fa-file-prescription"></i>
+                        <h5>No document selected</h5>
+                        <p>Select a prescription from the table to view the document</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Toggle -->
+    <button class="document-toggle" id="documentToggle" title="View Prescription">
+        <i class="fas fa-file-prescription"></i>
+    </button>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h3><i class="fas fa-prescription-bottle-alt me-2"></i> Prescription Dispensing</h3>
+            </div>
+            <div class="col-md-6 text-end">
+                <a href="@Url.Action("Dispense")" class="btn btn-outline-secondary">
+                    <i class="fas fa-sync-alt me-1"></i> Refresh
+                </a>
+            </div>
+        </div>
+
+        <!-- Display Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- Stats Dashboard -->
+        <div class="row mb-4 g-4">
+            <div class="col-md-3">
+                <div class="card stat-card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-clock"></i>
+                        <h5 class="card-title">Pending Dispensing</h5>
+                        <h3>@Model.PendingPrescriptions.Count</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-info text-white">
+                    <div class="card-body text-center">
+                        <i class="fas fa-users"></i>
+                        <h5 class="card-title">Total Patients</h5>
+                        <h3>@Model.PendingPrescriptions.Select(p => p.CustomerId).Distinct().Count()</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Updated Pending Prescriptions Table -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-clock me-2"></i> Pending Prescriptions</h5>
+            </div>
+            <div class="card-body">
+                @if (!Model.PendingPrescriptions.Any())
+                {
+                    <div class="text-center text-muted py-3">
+                        <i class="fas fa-inbox fa-2x mb-2"></i>
+                        <p>No pending prescriptions found</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date</th>
+                                    <th>Patient</th>
+                                    <th>ID Number</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var prescription in Model.PendingPrescriptions)
+                                {
+                                    <tr class="@(Model.PrescriptionDetails?.PrescriptionID == prescription.PrescriptionId ? "table-active" : "")"
+                                        data-prescription-id="@prescription.PrescriptionId"
+                                        data-file-path="@prescription.ViewPrescription"
+                                        onclick="selectPrescriptionRow(this)">
+                                        <td>@prescription.PrescriptionId</td>
+                                        <td>@prescription.UploadDate.ToString("yyyy-MM-dd")</td>
+                                        <td>@prescription.CustomerName ?? "Not yet assigned"</td>
+                                      
+                                        <td><span class="badge bg-warning status-badge">@prescription.Status</span></td>
+                                        <td>
+                                            <a href="@Url.Action("Dispense", new { selectedPrescriptionId = prescription.PrescriptionId })"
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye me-1"></i> View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+        <!-- Selected Prescription Details -->
+        @if (Model.PrescriptionDetails != null)
+        {
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-file-prescription me-2"></i> Selected Prescription Details</h5>
+            </div>
+            <div class="card-body">
+                <!-- Patient Information -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-user me-2"></i>Patient Information</h6>
+                        <table class="table table-sm table-borderless">
+                            <tr><td><strong>Name:</strong></td><td>@Model.PrescriptionDetails.PatientName</td></tr>
+                            <tr><td><strong>ID Number:</strong></td><td>@Model.PrescriptionDetails.IDNumber</td></tr>
+                            <tr><td><strong>Contact:</strong></td><td>@Model.PrescriptionDetails.Cellphone</td></tr>
+                            <tr><td><strong>Email:</strong></td><td>@Model.PrescriptionDetails.Email</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-user-md me-2"></i>Prescription Information</h6>
+                        <table class="table table-sm table-borderless">
+                            <tr><td><strong>Date:</strong></td><td>@Model.PrescriptionDetails.PrescriptionDate.ToString("yyyy-MM-dd")</td></tr>
+                            <tr><td><strong>Status:</strong></td><td><span class="badge bg-warning status-badge">@Model.PrescriptionDetails.Status</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Allergy Alert -->
+                @if (Model.Allergies.Any())
+                {
+                    <div class="alert alert-warning allergy-alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Allergy Warning:</strong>
+                        <span>@string.Join(", ", Model.Allergies.Select(a => a.Allergy))</span>
+                    </div>
+                }
+
+                    <!-- Updated Form - Remove required attributes -->
+                    <form method="post" asp-action="DispensePrescription" id="dispenseForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="PrescriptionID" value="@Model.PrescriptionDetails.PrescriptionID" />
+                        <input type="hidden" name="CustomerID" value="@Model.PrescriptionDetails.CustomerID" />
+
+                        <!-- Doctor Selection -->
+                        <div class="doctor-section">
+                            <h6><i class="fas fa-stethoscope me-2"></i>Doctor Selection</h6>
+
+                            <!-- Radio Options -->
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="IsExistingDoctor" id="useExistingDoctor" value="true" checked
+                                           onchange="toggleDoctorFields()">
+                                    <label class="form-check-label fw-bold" for="useExistingDoctor">Use Existing Doctor</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="IsExistingDoctor" id="addNewDoctor" value="false"
+                                           onchange="toggleDoctorFields()">
+                                    <label class="form-check-label fw-bold" for="addNewDoctor">Add New Doctor</label>
+                                </div>
+                            </div>
+
+                            <!-- Existing Doctor Fields -->
+                            <div id="existingDoctorFields">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <label class="form-label required">Select Doctor</label>
+                                        <select name="DoctorID" class="form-select" id="doctorSelect">
+                                            <option value="">-- Select Doctor --</option>
+                                            @foreach (var doctor in Model.Doctors)
+                                            {
+                                                <option value="@doctor.DoctorID">@doctor.FullName</option>
+                                            }
+                                        </select>
+                                        <div class="invalid-feedback" id="doctorSelectError">Please select a doctor.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- New Doctor Fields -->
+                            <div id="newDoctorFields" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label required">First Name</label>
+                                        <input type="text" class="form-control" name="DoctorName" id="doctorFirstName">
+                                        <div class="invalid-feedback" id="doctorFirstNameError">Please enter a valid first name (minimum 2 letters).</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label required">Last Name</label>
+                                        <input type="text" class="form-control" name="DoctorSurname" id="doctorLastName">
+                                        <div class="invalid-feedback" id="doctorLastNameError">Please enter a valid last name (minimum 2 letters).</div>
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label required">Practice Number</label>
+                                        <input type="text" class="form-control" name="PracticeNumber" id="doctorPracticeNumber">
+                                        <div class="invalid-feedback" id="doctorPracticeNumberError">Please enter a valid practice number (minimum 4 characters).</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label required">Contact Number</label>
+                                        <input type="tel" class="form-control" name="DoctorContact" id="doctorContact">
+                                        <div class="invalid-feedback" id="doctorContactError">Please enter a valid contact number (minimum 10 digits).</div>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <label class="form-label required">Email</label>
+                                    <input type="email" class="form-control" name="DoctorEmail" id="doctorEmail">
+                                    <div class="invalid-feedback" id="doctorEmailError">Please enter a valid email address.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Medications Section -->
+                        <h6><i class="fas fa-pills me-2"></i>Medications</h6>
+
+                        <!-- Medication Search and Add -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label required">Search and Add Medication</label>
+                                <select class="form-select" id="medicationSearch">
+                                    <!-- Remove required attribute -->
+                                    <option value="">-- Search medication --</option>
+                                    @foreach (var medication in Model.Medications)
+                                    {
+                                        <option value="@medication.MedicationID"
+                                                data-schedule="@medication.Schedule"
+                                                data-dosageform="@medication.DosageForm"
+                                                data-price="@medication.CurrentPrice">
+                                            @medication.Name - R @medication.CurrentPrice.ToString("F2")
+                                        </option>
+                                    }
+                                </select>
+                                <div class="invalid-feedback" id="medicationSearchError">Please select a medication.</div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label required">Quantity</label>
+                                <input type="number" class="form-control" id="medicationQuantity" value="1" min="1" max="100"> <!-- Remove required attribute -->
+                                <div class="invalid-feedback" id="medicationQuantityError">Please enter a valid quantity (1-100).</div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Repeats</label>
+                                <input type="number" class="form-control" id="medicationRepeats" value="0" min="0" max="6"> <!-- Remove required attribute -->
+                                <div class="invalid-feedback" id="medicationRepeatsError">Please enter valid repeats (0-6).</div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <button type="button" class="btn btn-primary" onclick="addMedication()">
+                                <i class="fas fa-plus me-1"></i> Add Medication
+                            </button>
+                        </div>
+
+                        <!-- Medications Table -->
+                        <div class="table-responsive mb-3">
+                            <table class="table table-sm table-bordered" id="medicationsTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Medication</th>
+                                        <th>Schedule</th>
+                                        <th>Dosage Form</th>
+                                        <th>Quantity</th>
+                                        <th>Repeats</th> <!-- Added Repeats column -->
+                                        <th>Unit Price</th>
+                                        <th>Line Total</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="medicationsTableBody">
+                                    <!-- Medications will be added here dynamically -->
+                                </tbody>
+                            </table>
+                            <div id="medicationsError" class="alert alert-warning d-none mt-2">
+                                <i class="fas fa-exclamation-triangle me-2"></i> Please add at least one medication.
+                            </div>
+                        </div>
+
+                        <!-- Instructions Section -->
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label for="generalInstructions" class="form-label fw-bold">
+                                        <i class="fas fa-sticky-note me-2"></i>Additional Instructions
+                                    </label>
+                                    <textarea class="form-control" id="generalInstructions" name="GeneralInstructions"
+                                          rows="3" placeholder="Enter any additional instructions for the patient..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Order Summary -->
+                        <div class="row mt-4">
+                            <div class="col-md-6 offset-md-6">
+                                <table class="table table-sm table-borderless">
+                                    <tr><td><strong>Subtotal:</strong></td><td class="text-end" id="orderSubtotal">R 0.00</td></tr>
+                                    <tr><td><strong>VAT (15%):</strong></td><td class="text-end" id="orderVAT">R 0.00</td></tr>
+                                    <tr><td><strong>Total Due:</strong></td><td class="text-end" id="orderTotal">R 0.00</td></tr>
+                                </table>
+                                <input type="hidden" name="VAT" id="hiddenVAT" value="0" />
+                                <input type="hidden" name="TotalDue" id="hiddenTotalDue" value="0" />
+                            </div>
+                        </div>
+
+                        <!-- Dispense Button -->
+                        <div class="text-end mt-4">
+                            <button type="submit" class="btn btn-success btn-lg" id="dispenseButton">
+                                <i class="fas fa-check-circle me-2"></i> Dispense Prescription
+                            </button>
+                            <a href="@Url.Action("Dispense")" class="btn btn-secondary btn-lg ms-2">
+                                <i class="fas fa-times me-2"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+            </div>
+        </div>
+        }
+    </div>
+
+    <!-- Standard Logout Modal (updated for blue–purple theme) -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-security">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="logoutModalLabel">
+                        <i class="fas fa-shield-alt me-2"></i> Security Logout
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="fas fa-lock text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h5>Confirm Security Logout</h5>
+                    <div class="alert security-alert mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Security Notice:</strong> After logout, back navigation will be disabled.
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary btn-security" id="confirmLogoutBtn">
+                        <i class="fas fa-sign-out-alt me-1"></i> Secure Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        // Make sure this line is before any script that uses baseUploadsPath
+        const baseUploadsPath = '@Url.Content("~/uploads/prescriptions/")';
+    </script>
+
+   <script>
+    // Medication data store
+    let medications = [];
+    let medicationCounter = 0;
+    let selectedPrescriptionRow = null;
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+
+   // ✅ Auto-detect base path (works locally and on server)
+    const isLocalhost = window.location.hostname.includes("localhost");
+    const basePath = isLocalhost ? '' : '/grp-04-10';
+
+    // ✅ Ensure login/logout/return URLs use correct base
+    const loginUrl = basePath + '@Url.Action("Login", "Home")';
+    const logoutUrl = basePath + '@Url.Action("Logout", "Home")';
+    const returnUrl = basePath + '@Url.Action("Index", "Home")';
+
+    // ✅ Custom configuration for this page
+    const customBlocker = new BackButtonBlocker({
+        loginUrl: loginUrl,
+        debug: true,
+        enabled: true
+    });
+    customBlocker.init();
+
+    // ✅ Fix logout handler with correct redirect target
+    document.getElementById('customLogoutBtn')?.addEventListener('click', function() {
+        SecurityUtils.submitLogout({
+            logoutUrl: logoutUrl,
+            returnUrl: returnUrl,
+            onSuccess: function() {
+                console.log('Custom logout successful');
+                // Force redirect to correct path (avoid double redirects)
+                window.location.href = returnUrl;
+            },
+            onError: function(error) {
+                console.error('Custom logout failed:', error);
+            }
+        });
+    });
+
+    // ✅ Optional: ensure the login redirect never drops basePath
+    if (window.location.pathname.startsWith('/Home/Login') && !isLocalhost && !window.location.pathname.startsWith('/grp-04-10')) {
+        const correctedUrl = '/grp-04-10' + window.location.pathname + window.location.search;
+        console.warn('Redirecting to corrected login path:', correctedUrl);
+        window.location.replace(correctedUrl);
+    }
+        // Initialize doctor fields
+        toggleDoctorFields();
+           const baseUploadsPath = '@($"{Context.Request.Scheme}://{Context.Request.Host}{Url.Content("~/uploads/prescriptions/")}")';
+
+        // Initialize medication search with Select2
+        $('#medicationSearch').select2({
+            placeholder: "Search for medication...",
+            allowClear: true,
+            width: '100%' // Make it responsive
+        });
+
+        // Sidebar toggle
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        if (sidebarToggle && sidebar) {
+            sidebarToggle.addEventListener('click', () => sidebar.classList.toggle('collapsed'));
+        }
+
+        // Document viewer elements
+        const documentToggle = document.getElementById('documentToggle');
+        const documentViewer = document.getElementById('documentViewer');
+        const documentClose = document.getElementById('documentClose');
+        const mainContent = document.getElementById('mainContent');
+
+        documentToggle?.addEventListener('click', () => {
+            documentViewer?.classList.toggle('open');
+            mainContent?.classList.toggle('with-document');
+            adjustInputSizes(); // Adjust sizes when toggling document viewer
+        });
+
+        documentClose?.addEventListener('click', () => {
+            documentViewer?.classList.remove('open');
+            mainContent?.classList.remove('with-document');
+            adjustInputSizes(); // Adjust sizes when closing document viewer
+        });
+
+        // Auto-open document viewer only if we have a selected prescription
+        @if (Model.PrescriptionDetails != null)
+        {
+            <text>
+            setTimeout(() => {
+                // Highlight the selected row
+                const selectedRow = document.querySelector(`tr[data-prescription-id="@Model.PrescriptionDetails.PrescriptionID"]`);
+                if (selectedRow) {
+                    selectPrescriptionRow(selectedRow);
+                }
+            }, 300);
+            </text>
+        }
+
+        // Initialize calculations
+        calculateTotals();
+        
+        // Initial size adjustment
+        adjustInputSizes();
+    });
+
+    // Function to adjust input sizes based on document viewer state
+    function adjustInputSizes() {
+        const isDocumentOpen = document.getElementById('documentViewer')?.classList.contains('open');
+        const medicationSearchContainer = document.querySelector('.select2-container');
+        const inputs = document.querySelectorAll('#medicationSearch, #medicationQuantity, .form-control, .form-select');
+        
+        if (isDocumentOpen) {
+            // When document is open, make inputs more compact
+            inputs.forEach(input => {
+                input.style.maxWidth = '100%';
+            });
+            if (medicationSearchContainer) {
+                medicationSearchContainer.style.maxWidth = '100%';
+            }
+        } else {
+            // When document is closed, reset to normal
+            inputs.forEach(input => {
+                input.style.maxWidth = '';
+            });
+            if (medicationSearchContainer) {
+                medicationSearchContainer.style.maxWidth = '';
+            }
+        }
+    }
+
+    // Select prescription row and open document
+    function selectPrescriptionRow(row) {
+        // Remove active class from all rows
+        document.querySelectorAll('tr[data-prescription-id]').forEach(r => {
+            r.classList.remove('table-active');
+        });
+        
+        // Add active class to selected row
+        row.classList.add('table-active');
+        selectedPrescriptionRow = row;
+        
+        // Get file path and open document
+        const filePath = row.getAttribute('data-file-path');
+        openDocumentViewer(filePath);
+        
+        // Scroll to prescription details section
+        scrollToPrescriptionDetails();
+    }
+
+    // Open document viewer with file
+    function openDocumentViewer(filePath) {
+        const documentViewer = document.getElementById('documentViewer');
+        const mainContent = document.getElementById('mainContent');
+        
+        // Open document viewer
+        documentViewer?.classList.add('open');
+        mainContent?.classList.add('with-document');
+        
+        // Load the document
+        loadPrescriptionDocument(filePath);
+        
+        // Adjust input sizes
+        adjustInputSizes();
+    }
+
+    // Scroll to prescription details
+    function scrollToPrescriptionDetails() {
+        const detailsCard = document.querySelector('.card.mb-4:last-child');
+        if (detailsCard) {
+            setTimeout(() => {
+                detailsCard.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start',
+                    inline: 'nearest'
+                });
+            }, 100);
+        }
+    }
+
+    // Initialize form validation (only on submit)
+    function initializeFormValidation() {
+        const form = document.getElementById('dispenseForm');
+        
+        // Form submission validation only
+        form.addEventListener('submit', function(e) {
+            if (!validateForm()) {
+                e.preventDefault();
+                showFormError('Please fix the validation errors above.');
+            }
+        });
+    }
+
+    // Validate entire form (only called on submit)
+    function validateForm() {
+        let isValid = true;
+        
+        // Clear previous errors
+        clearAllErrors();
+
+        // Validate doctor selection
+        const useExistingDoctor = document.getElementById('useExistingDoctor').checked;
+        if (useExistingDoctor) {
+            const doctorSelect = document.getElementById('doctorSelect');
+            if (!doctorSelect.value) {
+                showFieldError(doctorSelect, 'Please select a doctor.');
+                isValid = false;
+            }
+        } else {
+            // Validate new doctor fields
+            const requiredFields = [
+                { id: 'doctorFirstName', name: 'First Name' },
+                { id: 'doctorLastName', name: 'Last Name' },
+                { id: 'doctorPracticeNumber', name: 'Practice Number' },
+                { id: 'doctorContact', name: 'Contact Number' },
+                { id: 'doctorEmail', name: 'Email' }
+            ];
+
+            requiredFields.forEach(field => {
+                const element = document.getElementById(field.id);
+                if (!element.value.trim()) {
+                    showFieldError(element, `${field.name} is required.`);
+                    isValid = false;
+                } else if (field.id === 'doctorEmail' && !isValidEmail(element.value)) {
+                    showFieldError(element, 'Please enter a valid email address.');
+                    isValid = false;
+                } else if (field.id === 'doctorContact' && !isValidPhone(element.value)) {
+                    showFieldError(element, 'Please enter a valid contact number.');
+                    isValid = false;
+                } else if ((field.id === 'doctorFirstName' || field.id === 'doctorLastName') && element.value.length < 2) {
+                    showFieldError(element, 'Must be at least 2 characters.');
+                    isValid = false;
+                } else if (field.id === 'doctorPracticeNumber' && element.value.length < 4) {
+                    showFieldError(element, 'Must be at least 4 characters.');
+                    isValid = false;
+                }
+            });
+        }
+
+        // Validate medications
+        if (medications.length === 0) {
+            document.getElementById('medicationsError').classList.remove('d-none');
+            isValid = false;
+        }
+
+        // Validate each medication's repeats
+        medications.forEach((med, index) => {
+            if (med.repeats < 0 || med.repeats > 6) {
+                console.warn(`Medication ${med.name} has invalid repeats: ${med.repeats}`);
+                // You can choose to set isValid = false here if needed
+            }
+        }); // FIXED: Added missing closing bracket for forEach
+
+        // Scroll to first error
+        if (!isValid) {
+            const firstError = document.querySelector('.is-invalid');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        return isValid;
+    } // FIXED: Added missing closing bracket for validateForm function
+
+   
+
+    function isValidPhone(phone) {
+        return /^[0-9+\-\s]{10,}$/.test(phone);
+    }
+
+    function showFieldError(field, message) {
+        field.classList.add('is-invalid');
+        const errorElement = document.getElementById(field.id + 'Error');
+        if (errorElement) {
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+    }
+
+    function clearAllErrors() {
+        // Hide all error messages
+        document.querySelectorAll('.invalid-feedback').forEach(el => {
+            el.style.display = 'none';
+        });
+        // Remove invalid classes
+        document.querySelectorAll('.is-invalid').forEach(el => {
+            el.classList.remove('is-invalid');
+        });
+        document.getElementById('medicationsError').classList.add('d-none');
+    }
+
+    function showFormError(message) {
+        // Create a temporary alert at the top of the form
+        const form = document.getElementById('dispenseForm');
+        let alertDiv = document.getElementById('formErrorAlert');
+        
+        if (!alertDiv) {
+            alertDiv = document.createElement('div');
+            alertDiv.id = 'formErrorAlert';
+            alertDiv.className = 'alert alert-danger alert-dismissible fade show';
+            alertDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle me-2"></i> ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            form.insertBefore(alertDiv, form.firstChild);
+        } else {
+            alertDiv.querySelector('i').nextSibling.textContent = message;
+            alertDiv.style.display = 'block';
+        }
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (alertDiv) {
+                alertDiv.style.display = 'none';
+            }
+        }, 5000);
+    }
+
+    // Toggle doctor fields based on radio selection
+    function toggleDoctorFields() {
+        const useExistingDoctor = document.getElementById('useExistingDoctor');
+        const existingFields = document.getElementById('existingDoctorFields');
+        const newFields = document.getElementById('newDoctorFields');
+
+        if (useExistingDoctor.checked) {
+            existingFields.style.display = 'block';
+            newFields.style.display = 'none';
+        } else {
+            existingFields.style.display = 'none';
+            newFields.style.display = 'block';
+        }
+        
+        // Clear any validation errors when switching
+        clearAllErrors();
+    }
+
+    // Add medication to the table
+    function addMedication() {
+        const medicationSelect = document.getElementById('medicationSearch');
+        const selectedOption = medicationSelect.options[medicationSelect.selectedIndex];
+        const quantityInput = document.getElementById('medicationQuantity');
+        const repeatsInput = document.getElementById('medicationRepeats');
+        const quantity = parseInt(quantityInput.value) || 1;
+        const repeats = parseInt(repeatsInput.value) || 0;
+
+        // Basic validation
+        if (!selectedOption.value) {
+            alert('Please select a medication');
+            return;
+        }
+
+        if (!quantity || quantity < 1 || quantity > 100) {
+            alert('Please enter a valid quantity (1-100)');
+            return;
+        }
+
+        if (repeats < 0 || repeats > 6) {
+            alert('Please enter valid repeats (0-6)');
+            return;
+        }
+
+        const medicationId = selectedOption.value;
+        const medicationName = selectedOption.text.split(' - ')[0];
+        const schedule = selectedOption.getAttribute('data-schedule');
+        const dosageForm = selectedOption.getAttribute('data-dosageform');
+        const unitPrice = parseFloat(selectedOption.getAttribute('data-price'));
+        const lineTotal = quantity * unitPrice;
+
+        // Add to medications array
+        const medication = {
+            id: medicationCounter++,
+            medicationId: medicationId,
+            name: medicationName,
+            schedule: schedule,
+            dosageForm: dosageForm,
+            quantity: quantity,
+            repeats: repeats,
+            unitPrice: unitPrice,
+            lineTotal: lineTotal
+        };
+
+        medications.push(medication);
+
+        // Add to table
+        const tbody = document.getElementById('medicationsTableBody');
+        const row = document.createElement('tr');
+        row.className = 'medication-row';
+        row.setAttribute('data-medication-id', medication.id);
+        row.innerHTML = `
+            <td>${medicationName}</td>
+            <td>Schedule ${schedule}</td>
+            <td>${dosageForm}</td>
+            <td>${quantity}</td>
+            <td>${repeats}</td>
+            <td>R ${unitPrice.toFixed(2)}</td>
+            <td>R ${lineTotal.toFixed(2)}</td>
+            <td>
+                <button type="button" class="btn btn-sm btn-danger" onclick="removeMedication(${medication.id})">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(row);
+
+        // Add hidden inputs to form
+        addHiddenInputs(medication);
+
+        // Clear selection and reset inputs
+        medicationSelect.value = '';
+        $('#medicationSearch').trigger('change');
+        quantityInput.value = 1;
+        repeatsInput.value = 0;
+
+        // Hide medications error if shown
+        document.getElementById('medicationsError').classList.add('d-none');
+
+        // Recalculate totals
+        calculateTotals();
+    }
+
+    // Add hidden inputs for form submission
+    function addHiddenInputs(medication) {
+        const form = document.getElementById('dispenseForm');
+        const index = medications.length - 1;
+
+        const inputs = `
+            <input type="hidden" name="Medications[${index}].MedicationID" value="${medication.medicationId}" data-medication-id="${medication.id}" />
+            <input type="hidden" name="Medications[${index}].Quantity" value="${medication.quantity}" data-medication-id="${medication.id}" />
+            <input type="hidden" name="Medications[${index}].Instructions" value="Take as directed" data-medication-id="${medication.id}" />
+            <input type="hidden" name="Medications[${index}].Repeat" value="${medication.repeats}" data-medication-id="${medication.id}" />
+            <input type="hidden" name="Medications[${index}].RepeatLeft" value="${medication.repeats}" data-medication-id="${medication.id}" />
+            <input type="hidden" name="Medications[${index}].UnitPrice" value="${medication.unitPrice}" data-medication-id="${medication.id}" />
+        `;
+
+        form.insertAdjacentHTML('beforeend', inputs);
+    }
+
+    // Remove medication from table
+    function removeMedication(id) {
+        // Remove from array
+        medications = medications.filter(m => m.id !== id);
+
+        // Remove from table
+        const row = document.querySelector(`tr[data-medication-id="${id}"]`);
+        if (row) row.remove();
+
+        // Remove hidden inputs
+        document.querySelectorAll(`input[data-medication-id="${id}"]`).forEach(input => input.remove());
+
+        // Show error if no medications left
+        if (medications.length === 0) {
+            document.getElementById('medicationsError').classList.remove('d-none');
+        }
+
+        // Recalculate totals
+        calculateTotals();
+    }
+            // Calculate order totals
+        function calculateTotals() {
+            const subtotal = medications.reduce((sum, med) => sum + med.lineTotal, 0);
+            const vat = subtotal * 0.15;
+            const total = subtotal + vat;
+
+            // Display with R symbol for UI
+            document.getElementById('orderSubtotal').textContent = `R ${subtotal.toFixed(2)}`;
+            document.getElementById('orderVAT').textContent = `R ${vat.toFixed(2)}`;
+            document.getElementById('orderTotal').textContent = `R ${total.toFixed(2)}`;
+
+            // Update hidden fields - ensure proper decimal format without currency symbols
+            // document.getElementById('hiddenVAT').value = vat;  // Just the number, no formatting
+            // document.getElementById('hiddenTotalDue').value = total;  // Just the number, no formatting
+        }
+              function loadPrescriptionDocument(filePath) {
+            const preview = document.getElementById('documentPreview');
+            if (!preview) return;
+
+            if (!filePath) {
+                preview.innerHTML = `
+                    <div class="document-preview-placeholder">
+                        <i class="fas fa-file-medical"></i>
+                        <h5>No document available</h5>
+                        <p>No prescription document found</p>
+                    </div>`;
+                return;
+            }
+
+            // Extract only the file name (remove any path)
+            const fileName = filePath.split(/[/\\]/).pop();
+            const fileUrl = `${baseUploadsPath}${fileName}`;
+
+            console.log("🧩 Trying to load file:", fileUrl);
+
+            const ext = fileName.split('.').pop().toLowerCase();
+            if (ext === 'pdf') {
+                preview.innerHTML = `<iframe src="${fileUrl}" width="100%" height="600px" style="border:none;"></iframe>`;
+            } else if (['jpg', 'jpeg', 'png', 'gif'].includes(ext)) {
+                preview.innerHTML = `<img src="${fileUrl}" alt="Prescription" style="max-width:100%; height:auto;">`;
+            } else {
+                preview.innerHTML = `<div class="alert alert-warning text-center">Unsupported file format</div>`;
+            }
+        }
+
+
+
+    function resetZoom() {
+        currentScale = 1;
+        const preview = document.getElementById('documentPreview');
+        if (preview) {
+            preview.style.transform = `scale(${currentScale})`;
+        }
+    }
+         const sidebar = document.querySelector('.sidebar');
+        const toggleBtn = document.querySelector('.sidebar-toggle');
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('show');
+        });
+    // Add zoom event listeners
+    document.getElementById('zoomInBtn')?.addEventListener('click', () => updateZoom(0.1));
+    document.getElementById('zoomOutBtn')?.addEventListener('click', () => updateZoom(-0.1));
+    document.getElementById('zoomResetBtn')?.addEventListener('click', resetZoom);
+</script>
+</body>
+</html>

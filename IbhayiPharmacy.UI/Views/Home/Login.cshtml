@@ -1,0 +1,224 @@
+﻿@{
+    Layout = null;
+}
+
+@model IbhayiPharmacy.Data.Models.LoginViewModel
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Ibhayi Pharmacy</title>
+    <link rel="icon" type="image/png" href="~/images/pharmacy-sign.png">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #333;
+            line-height: 1.6;
+            background-color: #f5f5f5;
+        }
+
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+            .auth-header h2 {
+                color: #0066cc;
+                margin-bottom: 10px;
+            }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+            position: relative;
+        }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 5px;
+                font-weight: 600;
+                color: #333;
+            }
+
+            .form-group input {
+                width: 100%;
+                padding: 12px;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+                font-family: 'Montserrat', sans-serif;
+                font-size: 1rem;
+            }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 38px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 12px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-align: center;
+            margin: 10px 0;
+            border: none;
+            cursor: pointer;
+            color: white;
+            background-color: #0066cc;
+            font-size: 1rem;
+        }
+
+            .btn:hover {
+                background-color: #0052a3;
+            }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+            .auth-footer a {
+                color: #0066cc;
+                text-decoration: none;
+            }
+
+                .auth-footer a:hover {
+                    text-decoration: underline;
+                }
+
+        .back-home {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #0066cc;
+            text-decoration: none;
+        }
+
+            .back-home:hover {
+                text-decoration: underline;
+            }
+
+        .forgot-password {
+            display: block;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+            .forgot-password a {
+                color: #0066cc;
+                text-decoration: none;
+                font-size: 0.9rem;
+            }
+
+                .forgot-password a:hover {
+                    text-decoration: underline;
+                }
+
+        .text-danger,
+        .field-validation-error,
+        .validation-summary,
+        .validation-summary-errors li {
+            color: red !important;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-form">
+            <div class="auth-header">
+                <h2>Login to Your Account</h2>
+            </div>
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="text-danger text-center" role="alert" style="font-weight: bold; margin-bottom: 15px;">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            <form id="login-form" method="post">
+                <div class="form-group">
+                    <label asp-for="Username">Email</label>
+                    <input asp-for="Username" type="email" id="login-email" placeholder="Enter your email">
+                    <span asp-validation-for="Username" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Password">Password</label>
+                    <input asp-for="Password" type="password" id="login-password" placeholder="Enter your password">
+                    <i class="fas fa-eye password-toggle" id="togglePassword"></i>
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                    <div class="forgot-password">
+                        <a asp-controller="Home" asp-action="ForgotPassword">Forgot password?</a>
+                    </div>
+                </div>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <span class="text-danger">@ViewData.ModelState[string.Empty]?.Errors.FirstOrDefault()?.ErrorMessage</span>
+                }
+
+                <button type="submit" class="btn">Login</button>
+                <div class="auth-footer">
+                    Don't have an account? <a asp-controller="Home" asp-action="Register">Register here</a>
+                </div>
+            </form>
+            @section Scripts {
+                <partial name="_ValidationScriptsPartial" />
+            }
+            <a href="/" class="back-home">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const togglePassword = document.querySelector('#togglePassword');
+            const password = document.querySelector('#login-password');
+
+            togglePassword.addEventListener('click', function (e) {
+                // toggle the type attribute
+                const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+                password.setAttribute('type', type);
+                // toggle the eye icon
+                this.classList.toggle('fa-eye');
+                this.classList.toggle('fa-eye-slash');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+﻿@model (IEnumerable<IbhayiPharmacy.Data.Models.Customer.ViewModels.PrescriptionViewModel>, IEnumerable<IbhayiPharmacy.Data.Models.Customer.Prescription>)
+
+@{
+    ViewData["Title"] = "Load Prescription";
+    Layout = "_CustomerLayout";
+}
+
+<div class="wrapper">
+    <!-- TempData Alerts -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+            <!-- Nav Tabs -->
+            <ul class="nav nav-tabs mb-3" id="createProfileTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="form-tab" data-bs-toggle="tab" data-bs-target="#formTab" type="button" role="tab">
+                        <i class="fas fa-file-medical me-1"></i> Prescription
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="table-tab" data-bs-toggle="tab" data-bs-target="#tableTab" type="button" role="tab">
+                        <i class="fas fa-prescription-bottle-alt me-1"></i> Unprocessed Prescription
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content" id="prescriptionTabContent">
+                <!-- Prescription Form Tab -->
+                <div class="tab-pane fade show active" id="formTab" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="fas fa-flask me-2"></i> Load Prescription</h2>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#loadPrescriptionModal">
+                            <i class="fas fa-plus me-1"></i> Load Prescription
+                        </button>
+                    </div>
+
+                    <!-- Load Prescription Modal -->
+                    <div class="modal fade" id="loadPrescriptionModal" tabindex="-1" aria-labelledby="loadPrescriptionLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-lg modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header bg-primary text-white">
+                                    <h5 class="modal-title" id="loadPrescriptionLabel">
+                                        <i class="fas fa-file-prescription me-2"></i> Load New Prescription
+                                    </h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form method="post" enctype="multipart/form-data" asp-controller="Customer" asp-action="UploadPrescription">
+                                        <div class="mb-3">
+                                            <label for="uploadPrescription">Upload Prescription (PDF/Image)</label>
+                                            <input type="file" id="uploadPrescription" name="uploadPrescription" accept=".pdf,image/*" required />
+                                        </div>
+                                        <div class="mb-3 form-check">
+                                            <input type="checkbox" id="requestToDispense" name="requestToDispense" value="true" class="form-check-input" />
+                                            <label for="requestToDispense" class="form-check-label">Request to Dispense</label>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fas fa-times me-1"></i> Cancel</button>
+                                            <button type="submit" class="btn btn-primary"><i class="fas fa-upload me-1"></i> Submit Prescription</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4 g-4">
+                        <div class="col-md-3 d-flex">
+                            <div class="card stat-card bg-primary text-white text-center flex-fill">
+                                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                                    <i class="fas fa-file-prescription fa-2x mb-2"></i>
+                                    <h5 class="card-title">Uploaded Prescriptions</h5>
+                                    <h3>@TempData["UploadedPrescription"]</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 d-flex">
+                            <div class="card stat-card bg-success text-white text-center flex-fill">
+                                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                                    <i class="fas fa-check-circle fa-2x mb-2"></i>
+                                    <h5 class="card-title">Unprocessed Prescriptions</h5>
+                                    <h3>@TempData["UnprocessedPrescription"]</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="card">
+                        <div class="card-header"><i>💊</i> Active Prescriptions</div>
+                        <table id="prescriptionTable" class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Pharmacist</th>
+                                    <th>Doctor</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Item1)
+                                {
+                                    <tr>
+                                        <td>@item.UploadDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                        <td>@(!string.IsNullOrWhiteSpace(item.PharmacistName) ? item.PharmacistName : "Not yet assigned")</td>
+                                        <td>@(!string.IsNullOrWhiteSpace(item.DoctorName) ? item.DoctorName : "Not yet assigned")</td>
+                                        <td><span class="badge pending">@item.Status</span></td>
+                                        <td>
+                                            <a href="@Url.Action("PrescriptionDetails", new { prescriptionID = item.PrescriptionId })" class="btn btn-primary">View</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Unprocessed Prescription Table Tab -->
+                <div class="tab-pane fade" id="tableTab" role="tabpanel">
+                    <h2>Unprocessed Prescriptions</h2>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Pharmacist</th>
+                                <th>Dispense</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Item2)
+                            {
+                                <tr>
+                                    <td>Not yet assigned</td>
+                                    <td>@(item.Dispense ? "Immediately" : "Standard")</td>
+                                    <td>
+                                        <button class="btn btn-warning edit-btn" data-bs-toggle="modal" data-bs-target="#loadEditPrescriptionModal" data-id="@item.PrescriptionID">Edit</button>
+                                        <a href="@Url.Action("DeleteUnprocessedPrescription", new { prescriptionID = item.PrescriptionID })" class="btn btn-danger">Delete</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <!-- Edit Prescription Modal -->
+                    <div class="modal fade" id="loadEditPrescriptionModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-lg modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header bg-primary text-white">
+                                    <h5 class="modal-title"><i class="fas fa-file-prescription me-2"></i> Edit Prescription</h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form method="post" enctype="multipart/form-data" asp-controller="Customer" asp-action="EditPrescription">
+                                        <input type="hidden" id="UnprocessedPrescriptionID" name="UnprocessedPrescriptionID" />
+                                        <input type="text" id="UnprocessedPrescriptionDisplay" disabled class="form-control mb-3" />
+                                        <div class="mb-3">
+                                            <label for="uploadPrescription">Upload Prescription (PDF/Image)</label>
+                                            <input type="file" id="uploadPrescription" name="uploadPrescription" accept=".pdf,image/*" required />
+                                        </div>
+                                        <div class="mb-3 form-check">
+                                            <input type="checkbox" id="requestToDispense" name="requestToDispense" value="true" class="form-check-input" />
+                                            <label for="requestToDispense" class="form-check-label">Request to Dispense</label>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fas fa-times me-1"></i> Cancel</button>
+                                            <button type="submit" class="btn btn-primary"><i class="fas fa-upload me-1"></i> Submit Prescription</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit button JS -->
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                document.querySelectorAll(".edit-btn").forEach(btn => {
+                    btn.addEventListener("click", function () {
+                        const id = this.dataset.id;
+                        document.getElementById("UnprocessedPrescriptionID").value = id;
+                        document.getElementById("UnprocessedPrescriptionDisplay").value = id;
+                    });
+                });
+            });
+        </script>
+    </div>
+</div>

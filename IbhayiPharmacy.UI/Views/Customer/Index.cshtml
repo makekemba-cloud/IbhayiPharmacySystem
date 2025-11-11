@@ -1,0 +1,106 @@
+﻿@model IbhayiPharmacy.Data.Models.Customer.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_CustomerLayout";
+}
+
+<main class="main">
+
+    <!-- Banner -->
+    <section class="banner d-flex align-items-center justify-content-between p-4 bg-light rounded mb-4">
+        <div class="banner-text">
+            <h1 class="fw-bold mb-3">Appointments made easy</h1>
+            <p>Get assistance with finding a healthcare professional and book virtual consults online.</p>
+            <p class="fw-semibold">Hope you will enjoy using the website</p>
+            <a href="#" class="btn btn-outline-primary btn-sm mt-2">Learn more →</a>
+        </div>
+
+        <div class="banner-image">
+            <img src="/css/Pharmacy.png" alt="Banner image" class="img-fluid" style="max-height: 250px;">
+        </div>
+    </section>
+
+
+    <!-- Step Section -->
+    <section class="step-section text-center mb-5">
+        <h2 class="fw-bold">Dashboard Overview</h2>
+        <p class="subtitle text-muted">Statistics</p>
+    </section>
+
+
+    <!-- Stats Cards -->
+    <div class="row row-cols-1 row-cols-md-4 g-4 mb-4">
+
+        <div class="col">
+            <div class="card text-white bg-primary h-100 shadow stat-card">
+                <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <i class="fas fa-file-prescription fs-1 mb-3"></i>
+                    <h5 class="card-title">Prescriptions</h5>
+                    <h3 class="fw-bold">@Model.PrescriptionCount</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card text-white bg-success h-100 shadow stat-card">
+                <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <i class="fas fa-check-circle fs-1 mb-3"></i>
+                    <h5 class="card-title">Pending Orders</h5>
+                    <h3 class="fw-bold">@Model.PendingOrdersCount</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card text-dark bg-warning h-100 shadow stat-card">
+                <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <i class="fas fa-pills fs-1 mb-3"></i>
+                    <h5 class="card-title">Total Orders</h5>
+                    <h3 class="fw-bold">@Model.OrderCount</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card text-white bg-danger h-100 shadow stat-card">
+                <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <i class="fas fa-allergies fs-1 mb-3"></i>
+                    <h5 class="card-title">Allergies</h5>
+                    <h3 class="fw-bold">@Model.AllergyCount</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="chart-wrapper mx-auto" style="width: 80%; height: 420px;">
+        <canvas id="ordersChart"></canvas>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        var orderSummary = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OrderSummary));
+
+        var ctx = document.getElementById('ordersChart').getContext('2d');
+
+        var ordersChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: orderSummary.map(x => x.Status),  
+                datasets: [{
+                    label: 'Orders by Status',
+                    data: orderSummary.map(x => x.Count), 
+                    backgroundColor: ['#f39c12', '#3498db', '#2ecc71', '#9b59b6']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    </script>
+
+</main>

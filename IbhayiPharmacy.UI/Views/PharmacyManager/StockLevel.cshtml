@@ -1,0 +1,736 @@
+﻿@using IbhayiPharmacy.Data.Models.PharmacyManager
+@model IEnumerable<IbhayiPharmacy.Data.Models.PharmacyManager.MedicationDisplayVM>
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Levels - Ibhayi Pharmacy</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/PharmacyManager/DashBoard.css" asp-append-version="true" />
+
+    <style>
+        body {
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+        }
+
+        .top-header {
+            background-color: #0066cc;
+            color: white;
+            padding: 15px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            z-index: 999;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-icon {
+            font-size: 1.5rem;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            margin-top: 60px;
+            transition: margin-left 0.3s;
+        }
+
+            .main-content.expanded {
+                margin-left: 0;
+            }
+
+        .pharmacy-card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: none;
+        }
+
+        .pharmacy-header {
+            background-color: #0066cc;
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+        }
+
+        .input-group {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+            .input-group .form-control {
+                border: 1px solid #ced4da;
+                border-right: none;
+                padding: 12px 15px;
+                font-size: 14px;
+                height: 45px;
+            }
+
+                .input-group .form-control:focus {
+                    border-color: #0066cc;
+                    box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+                }
+
+            .input-group .btn {
+                border-radius: 0 8px 8px 0;
+                padding: 12px 20px;
+                height: 45px;
+                background-color: #0066cc;
+                border-color: #0066cc;
+                transition: all 0.3s ease;
+                margin-right: 5px;
+            }
+
+                .input-group .btn:hover {
+                    background-color: #0052a3;
+                    border-color: #0052a3;
+                    transform: translateY(-1px);
+                    box-shadow: 0 4px 8px rgba(0, 102, 204, 0.3);
+                }
+
+        .place-order-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            padding: 15px 25px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 102, 204, 0.3);
+            transition: all 0.3s ease;
+        }
+
+            .place-order-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(0, 102, 204, 0.4);
+            }
+
+        .stock-critical {
+            background-color: #ffe6e6;
+        }
+
+        .stock-warning {
+            background-color: #fff3cd;
+        }
+
+        .stock-ok {
+            background-color: #e6ffe6;
+        }
+
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .table td {
+            vertical-align: middle;
+            padding: 12px 8px;
+        }
+
+        .order-qty {
+            width: 60px;
+            text-align: center;
+        }
+
+        .form-check-input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.35em 0.65em;
+        }
+
+        .table-responsive {
+            font-size: 0.875rem;
+        }
+
+        /* Consistent Modal Styling */
+        .modal-header {
+            background-color: #0066cc;
+            color: white;
+            border-bottom: none;
+            padding: 1rem 1.5rem;
+        }
+
+        .modal-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .modal-content {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #dee2e6;
+            padding: 1rem 1.5rem;
+        }
+
+        .btn-close {
+            filter: invert(1);
+        }
+
+        .supplier-info {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #0066cc;
+        }
+
+        .order-items {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #0066cc;
+            border-radius: 4px;
+        }
+
+        /* Badges */
+        .badge-pill {
+            padding: 5px 10px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header & Sidebar -->
+    <div class="top-header">
+        <div class="d-flex align-items-center">
+            <h5 class="mb-0"><i class="fas fa-boxes me-2"></i> Stock Levels</h5>
+        </div>
+        <div class="user-info">
+            <i class="bi bi-person-circle user-icon"></i>
+            <span>@User.FindFirst("FullName")?.Value</span>
+            <span class="ms-2 text-muted">(@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
+        </div>
+    </div>
+
+    <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-clinic-medical"></i> Ibhayi Pharmacy</h4>
+            <p>Inventory Management</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a asp-controller="PharmacyManager" asp-action="PharmacyManagerDashBoard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a asp-controller="PharmacyManager" asp-action="PharmacyDetails"><i class="fas fa-prescription-bottle-alt"></i> Pharmacy Details</a></li>
+            <li><a asp-controller="ActiveIngredient" asp-action="ActiveIngredients"><i class="fas fa-flask"></i> Active Ingredients</a></li>
+            <li><a asp-controller="DosageForm" asp-action="DosageForm"><i class="fas fa-capsules"></i> Dosage Form Records</a></li>
+            <li><a asp-controller="Supplier" asp-action="MedicationSupplierRecords"><i class="fas fa-truck"></i> Medication Supplier Records</a></li>
+            <li><a asp-controller="Medication" asp-action="Medication"><i class="fas fa-pills"></i> Medication</a></li>
+            <li><a asp-controller="Doctor" asp-action="Doctors"><i class="fas fa-user-md"></i> Doctors</a></li>
+            <li><a asp-controller="Pharmacists" asp-action="Pharmacists"><i class="fas fa-users"></i> Pharmacists</a></li>
+            <li><a asp-controller="PharmacyManager" asp-action="StockLevel" class="active"><i class="fas fa-boxes"></i> Stock Levels</a></li>
+            <li><a asp-controller="PharmacyManager" asp-action="Orders" ><i class="fas fa-shopping-cart"></i> Orders</a></li>
+            <li><a asp-controller="PharmacyManager" asp-action="Reports"><i class="fas fa-chart-bar"></i> <span>Reports</span></a></li>
+            <li><hr></li>
+            <li><a asp-controller="PharmacyManager" asp-action="Profile"><i class="fas fa-user-cog"></i> Profile</a></li>
+            <li>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-boxes me-2"></i> Medication Stock Levels</h2>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <form asp-action="StockLevel" method="get">
+                    <div class="input-group">
+                        <input type="text" name="searchTerm" value="@Context.Request.Query["searchTerm"]"
+                               class="form-control" placeholder="Search medications by name">
+                        <button class="btn btn-primary" type="submit"><i class="fas fa-search me-1"></i> Search</button>
+                        <a class="btn btn-primary" type="button" asp-action="StockLevel" asp-controller="PharmacyManager" id="reloadBtn">
+                            <i class="fas fa-sync-alt me-1"></i> Reload
+                        </a>
+                    </div>
+                </form>
+            </div>
+            <div class="col-md-4">
+                <form asp-action="StockLevel" method="get" id="supplierFilterForm">
+                    <input type="hidden" name="searchTerm" value="@Context.Request.Query["searchTerm"]" />
+                    <select class="form-select" name="supplierFilter"
+                            onchange="document.getElementById('supplierFilterForm').submit()">
+                        <option value="">All Suppliers</option>
+                        @if (ViewBag.Suppliers != null)
+                        {
+                            foreach (var supplier in ViewBag.Suppliers)
+                            {
+                                <option value="@supplier.SupplierID"
+                                        selected="@(Context.Request.Query["supplierFilter"] == supplier.SupplierID.ToString())"
+                                        data-email="@supplier.Email">
+                                    @supplier.Name
+                                </option>
+                            }
+                        }
+                    </select>
+                </form>
+            </div>
+        </div>
+
+        <!-- Order Form -->
+        <form asp-controller="PharmacyManager" asp-action="CreateOrder" method="post" id="orderForm">
+            <input type="hidden" id="SupplierID" name="SupplierID" value="" />
+            <div class="card pharmacy-card mb-4">
+                <div class="card-header pharmacy-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-boxes me-2"></i> Current Stock Levels</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th width="40px"><input class="form-check-input" type="checkbox" id="selectAll"></th>
+                                    <th>Medication</th>
+                                    <th>Re-Order Level</th>
+                                    <th>Quantity On Hand</th>
+                                    <th>Status</th>
+                                    <th>Order Quantity</th>
+                                </tr>
+                            </thead>
+                            <tbody id="medTableBody">
+                                @for (int i = 0; i < Model.Count(); i++)
+                                {
+                                    var med = Model.ElementAt(i);
+                                    var rowClass = med.StockOnHand <= med.ReorderLevel ? "stock-critical" :
+                                    med.StockOnHand <= med.ReorderLevel + 10 ? "stock-warning" : "stock-ok";
+                                    <tr class="@rowClass" data-supplier="@med.SupplierID">
+                                        <td><input type="checkbox" class="form-check-input stock-item" /></td>
+                                        <td>@med.MedicationName</td>
+                                        <td>@med.ReorderLevel</td>
+                                        <td>@med.StockOnHand</td>
+
+                                        <td>
+                                            @if (med.StockOnHand < 100)
+                                            {
+                                                <span class="badge bg-danger">Low Stock</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success">In Stock</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <input type="number" class="form-control form-control-sm order-qty" min="0" value="0" data-medicationid="@med.MedicationID" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex justify-content-center mt-4">
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination">
+                                @if (ViewBag.CurrentPage > 1)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link"
+                                           asp-action="StockLevel"
+                                           asp-route-searchTerm="@ViewBag.SearchTerm"
+                                           asp-route-supplierFilter="@ViewBag.SupplierFilter"
+                                           asp-route-page="@(ViewBag.CurrentPage - 1)">Previous</a>
+                                    </li>
+                                }
+
+                                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                                {
+                                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                        <a class="page-link"
+                                           asp-action="StockLevel"
+                                           asp-route-searchTerm="@ViewBag.SearchTerm"
+                                           asp-route-supplierFilter="@ViewBag.SupplierFilter"
+                                           asp-route-page="@i">@i</a>
+                                    </li>
+                                }
+
+                                @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link"
+                                           asp-action="StockLevel"
+                                           asp-route-searchTerm="@ViewBag.SearchTerm"
+                                           asp-route-supplierFilter="@ViewBag.SupplierFilter"
+                                           asp-route-page="@(ViewBag.CurrentPage + 1)">Next</a>
+                                    </li>
+                                }
+                            </ul>
+                        </nav>
+                    </div>
+
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-primary place-order-btn" id="placeOrderBtn">
+                <i class="fas fa-shopping-cart me-1"></i> Place Order
+            </button>
+        </form>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                <i class="fas fa-check-circle me-2"></i>
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+    </div>
+    <!-- Logout Confirmation Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="logoutModalLabel">
+                        <i class="fas fa-sign-out-alt me-2"></i> Confirm Logout
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="fas fa-question-circle text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h5>Are you sure you want to logout?</h5>
+                    <p class="text-muted">You'll need to sign in again to access the system.</p>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </button>
+                    <form id="logoutForm" asp-area="Identity" asp-page="/Account/Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Home")" />
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-sign-out-alt me-1"></i> Yes, Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Order Success Modal -->
+    <div class="modal fade" id="orderSuccessModal" tabindex="-1" aria-labelledby="orderSuccessModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="orderSuccessModalLabel">
+                        <i class="fas fa-check-circle me-2"></i>Order Created Successfully!
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-center mb-4"><strong>Confirm the following order details </strong></p>
+
+                    <!-- Supplier Information -->
+                    <div class="supplier-info mb-4 p-3">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-2"><strong><i class="fas fa-building me-2"></i>Supplier:</strong></p>
+                                <p id="displaySupplierName" class="ms-4">Loading...</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-2"><strong><i class="fas fa-envelope me-2"></i>Email:</strong></p>
+                                <p id="displaySupplierEmail" class="ms-4">Loading...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Details -->
+                    <div class="order-items mb-4">
+                        <h6 class="border-bottom pb-2 mb-3"><i class="fas fa-list me-2"></i>Order Items:</h6>
+                        <div id="orderDetailsContent" class="ps-2">
+                            <!-- Order items will be populated here by JavaScript -->
+                        </div>
+                    </div>
+
+                    <form asp-action="NewOrderDetailsEmail" method="post" id="emailForm">
+                        <input type="hidden" name="SupplierName" id="emailSupplierName" value="" />
+                        <input type="hidden" name="SupplierEmail" id="emailSupplierEmail" value="" />
+                        <input type="hidden" name="OrderNumber" id="emailOrderNumber" value="" />
+                        <input type="hidden" name="Medication" id="emailMedication" value="" />
+                        <input type="hidden" name="QtyOrder" id="emailQtyOrder" value="" />
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                <i class="fas fa-times me-1"></i>Close
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-1"></i>Confirm Order
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const mainContent = document.getElementById('mainContent');
+            const form = document.getElementById('orderForm');
+            const supplierInput = document.getElementById('SupplierID');
+            const placeOrderBtn = document.getElementById('placeOrderBtn');
+            const supplierDropdown = document.querySelector('select[name="supplierFilter"]');
+
+            // Modal instance
+            const orderSuccessModal = new bootstrap.Modal(document.getElementById('orderSuccessModal'));
+
+            // Store supplier data
+            const suppliers = {};
+            @if (ViewBag.Suppliers != null)
+            {
+                    foreach (var supplier in ViewBag.Suppliers)
+                    {
+                            <text>
+                            suppliers[@supplier.SupplierID] = {
+                                name: '@supplier.Name',
+                                email: '@supplier.Email'
+                            };
+                            </text>
+                    }
+            }
+
+            // Sidebar toggle
+            sidebarToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            });
+
+            // Select all checkboxes
+            document.getElementById('selectAll').addEventListener('change', function () {
+                document.querySelectorAll('.stock-item').forEach(cb => cb.checked = this.checked);
+            });
+
+            // Auto-check checkbox when quantity is entered
+            document.querySelectorAll('.order-qty').forEach(input => {
+                input.addEventListener('input', function () {
+                    if (parseInt(this.value) > 0) {
+                        this.closest('tr').querySelector('.stock-item').checked = true;
+                    }
+                });
+            });
+
+            // Place Order button click -> show success modal directly
+            placeOrderBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                const checkedItems = Array.from(document.querySelectorAll('.stock-item:checked'));
+                if (checkedItems.length === 0) {
+                    alert('Please select at least one item to place an order.');
+                    return;
+                }
+
+                if (!supplierDropdown.value) {
+                    alert('Please select a supplier before placing an order.');
+                    return;
+                }
+
+                const itemsWithZeroQty = checkedItems.filter(cb => {
+                    const qtyInput = cb.closest('tr').querySelector('.order-qty');
+                    return parseInt(qtyInput.value) <= 0;
+                });
+
+                if (itemsWithZeroQty.length > 0) {
+                    alert('Please enter order quantity greater than 0 for all selected items.');
+                    return;
+                }
+
+                // Ensure all selected items are from same supplier
+                const suppliers = [...new Set(checkedItems.map(cb => cb.closest('tr').dataset.supplier))];
+                if (suppliers.length > 1) {
+                    alert('You can only order from one supplier at a time.');
+                    return;
+                }
+
+                supplierInput.value = suppliers[0];
+
+                // Remove previous hidden inputs
+                Array.from(form.querySelectorAll('input[name^="SelectedMedications"]')).forEach(el => el.remove());
+
+                // Add hidden inputs for selected medications
+                checkedItems.forEach((cb, index) => {
+                    const row = cb.closest('tr');
+                    const medId = row.querySelector('.order-qty').dataset.medicationid;
+                    const qty = row.querySelector('.order-qty').value;
+
+                    const hidMed = document.createElement('input');
+                    hidMed.type = 'hidden';
+                    hidMed.name = `SelectedMedications[${index}].MedicationID`;
+                    hidMed.value = medId;
+                    form.appendChild(hidMed);
+
+                    const hidQty = document.createElement('input');
+                    hidQty.type = 'hidden';
+                    hidQty.name = `SelectedMedications[${index}].QuantityOrdered`;
+                    hidQty.value = qty;
+                    form.appendChild(hidQty);
+                });
+
+                // Submit form via AJAX to create the order
+                const formData = new FormData(form);
+
+                fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        return response.text();
+                    }
+                    throw new Error('Network response was not ok.');
+                })
+                .then(data => {
+                    // Show success modal directly
+                    showOrderSuccessModal(checkedItems);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('There was an error placing the order. Please try again.');
+                });
+            });
+
+            // Function to show order success modal
+            function showOrderSuccessModal(checkedItems) {
+                const selectedSupplierId = supplierDropdown.value;
+                const supplier = suppliers[selectedSupplierId];
+
+                // Generate order details
+                let orderDetails = '';
+                let medications = [];
+                let quantities = [];
+
+                checkedItems.forEach((cb, index) => {
+                    const row = cb.closest('tr');
+                    const medName = row.cells[1].textContent;
+                    const qty = row.querySelector('.order-qty').value;
+
+                    orderDetails += `<div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                        <span class="text-start"><i class="fas fa-pills me-2 text-muted"></i>${medName}</span>
+                                        <span class="badge bg-primary">Qty: ${qty}</span>
+                                     </div>`;
+                    medications.push(medName);
+                    quantities.push(qty);
+                });
+
+                // Populate supplier information
+                document.getElementById('displaySupplierName').textContent = supplier ? supplier.name : 'Unknown Supplier';
+                document.getElementById('displaySupplierEmail').textContent = supplier ? supplier.email : 'No email available';
+
+                // Populate order items
+                document.getElementById('orderDetailsContent').innerHTML = orderDetails;
+
+                // Set form values for email
+                document.getElementById('emailSupplierName').value = supplier ? supplier.name : '';
+                document.getElementById('emailSupplierEmail').value = supplier ? supplier.email : '';
+                document.getElementById('emailOrderNumber').value = 'ORD-' + Date.now();
+                document.getElementById('emailMedication').value = medications.join(', ');
+                document.getElementById('emailQtyOrder').value = quantities.join(', ');
+
+                // Show success modal
+                orderSuccessModal.show();
+            }
+
+            // Handle email form submission
+            document.getElementById('emailForm').addEventListener('submit', function(e) {
+                // Let the form submit normally - no need to prevent default
+                // The modal will close automatically due to data-bs-dismiss
+            });
+        });
+              document.addEventListener('DOMContentLoaded', function () {
+            // Your existing stock level JavaScript code...
+
+            // Handle logout form submission
+            const logoutForm = document.getElementById('logoutForm');
+            if (logoutForm) {
+                logoutForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+
+                    // Submit the form via fetch
+                    fetch(this.action, {
+                        method: 'POST',
+                        headers: {
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value,
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: new URLSearchParams(new FormData(this))
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            // Clear storage and redirect
+                            localStorage.clear();
+                            sessionStorage.clear();
+                            window.location.href = '@Url.Action("Index", "Home")';
+                        } else {
+                            console.error('Logout failed');
+                            window.location.href = '@Url.Action("Index", "Home")';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Logout error:', error);
+                        window.location.href = '@Url.Action("Index", "Home")';
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>

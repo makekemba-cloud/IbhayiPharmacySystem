@@ -1,0 +1,22 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title - Pharmacy System</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+@await RenderSectionAsync("Scripts", required: false)
+<body>
+    <header>
+        <h1>Ibhayi Pharmacy</h1>
+    </header>
+
+    <main role="main" class="container">
+        @RenderBody()
+    </main>
+
+    <footer>
+        <p></p>
+    </footer>
+</body>
+</html>

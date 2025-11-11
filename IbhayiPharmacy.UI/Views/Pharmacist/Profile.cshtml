@@ -1,0 +1,1151 @@
+﻿@model IbhayiPharmacy.Data.Models.Pharmacist.ProfilePageViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "My Profile";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+    <!-- Your other meta tags, title, etc. -->
+    <!-- Include the security script -->
+    <script src="~/js/security.js" asp-append-version="true"></script>
+    <title>@ViewData["Title"] - Ibhayi Pharmacy</title>
+    <link rel="icon" type="image/png" href="~/images/pharmacy-sign.png">
+
+    <!-- External Stylesheets -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/Pharmacist/index.css" asp-append-version="true" />
+
+    <style>
+        /* Base Styles */
+        body {
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        /* Layout */
+        .top-header {
+            background-color: #0066cc;
+            color: white;
+            padding: 15px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            z-index: 999;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+            margin-top: 60px;
+            transition: margin-left 0.3s;
+        }
+
+        .sidebar.collapsed + .main-content {
+            margin-left: 60px;
+            padding: 30px;
+            margin-top: 60px;
+            transition: margin-left 0.3s;
+        }
+
+        /* User Info */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Profile Card */
+        .profile-card {
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: none;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+            .profile-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+            }
+
+        .profile-header {
+            background: linear-gradient(135deg, #0066cc 0%, #004d99 100%);
+            color: white;
+            padding: 20px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid white;
+            margin: -70px auto 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            background-color: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0066cc;
+            font-size: 3rem;
+        }
+
+        .profile-body {
+            padding: 20px;
+        }
+
+        /* Profile Sections */
+        .profile-section {
+            margin-bottom: 30px;
+        }
+
+        .profile-section-title {
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: #0066cc;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profile-info-item {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .profile-info-label {
+            font-weight: 600;
+            color: #6c757d;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .profile-info-value {
+            font-size: 1.05rem;
+            color: #333;
+        }
+
+        /* Progress Bars */
+        .profile-completion {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .profile-completion-bar {
+            height: 100%;
+            width: 75%;
+            background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+            transition: width 0.3s;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            width: 0;
+            transition: width 0.3s;
+            border-radius: 3px;
+        }
+
+        /* Tabs */
+        .nav-tabs {
+            border-bottom: 2px solid #e9ecef;
+        }
+
+            .nav-tabs .nav-link {
+                color: #495057;
+                border: none;
+                padding: 12px 20px;
+                font-weight: 500;
+                border-radius: 8px 8px 0 0;
+                transition: all 0.2s;
+            }
+
+                .nav-tabs .nav-link:hover {
+                    color: #0066cc;
+                    background-color: rgba(0, 102, 204, 0.05);
+                }
+
+                .nav-tabs .nav-link.active {
+                    color: #0066cc;
+                    border-bottom: 3px solid #0066cc;
+                    background-color: transparent;
+                    font-weight: 600;
+                }
+
+        /* Forms */
+        .form-control {
+            border-radius: 8px;
+            padding: 10px 15px;
+            border: 1px solid #ced4da;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+            .form-control:focus {
+                border-color: #0066cc;
+                box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+            }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0066cc 0%, #004d99 100%);
+            border: none;
+        }
+
+            .btn-primary:hover {
+                background: linear-gradient(135deg, #0052a3 0%, #003d7a 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0, 102, 204, 0.3);
+            }
+
+        /* Badges */
+        .badge-pill {
+            padding: 5px 10px;
+            font-weight: 500;
+            border-radius: 20px;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #0066cc;
+            border-radius: 4px;
+        }
+
+       
+
+        /* Alerts */
+        .alert {
+            border-radius: 8px;
+            border: none;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        /* AJAX Loading */
+        .ajax-loading {
+            position: relative;
+        }
+
+            .ajax-loading::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(255, 255, 255, 0.8);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 1000;
+            }
+        /* Override default yellow warning colors for logout modal */
+        .modal-security .modal-header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #6f42c1 100%);
+            color: #fff !important;
+            border-bottom: none;
+        }
+
+        .modal-security .btn-security {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            color: #fff;
+            border: none;
+            transition: 0.3s ease-in-out;
+        }
+
+            .modal-security .btn-security:hover {
+                background: linear-gradient(135deg, #6610f2 0%, #007bff 100%);
+                transform: translateY(-1px);
+            }
+
+        /* Adjust alert color to fit the blue theme */
+        .security-alert {
+            border-left: 4px solid #6f42c1;
+            background-color: #eef3ff;
+            border-radius: 8px;
+        }
+
+
+        /* Navigation blocked toast/message */
+        .navigation-blocked-message {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        /* Security modal enhancements */
+        .modal-security .modal-header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #6f42c1 100%); /* blue → purple */
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .modal-security .modal-body {
+            background-color: #f8f9fb;
+            color: #333;
+        }
+
+        /* Security warning badges */
+        .security-badge {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Secure session indicators */
+        .session-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.5rem;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Active session = glowing blue */
+        .session-active {
+            background-color: #17a2b8;
+            box-shadow: 0 0 10px rgba(23, 162, 184, 0.8);
+            animation: pulse-blue 2s infinite;
+        }
+
+        /* Inactive session = greyed out */
+        .session-inactive {
+            background-color: #6c757d;
+        }
+
+      
+    </style>
+</head>
+<body>
+
+    <!-- Top Header -->
+    <div class="top-header">
+        <div class="d-flex align-items-center">
+            <h5 class="mb-0"><i class="fas fa-user me-2"></i> My Profile</h5>
+        </div>
+        <!-- Pharmacist Info Dropdown -->
+        <div class="dropdown">
+            <button class="btn btn-outline-light dropdown-toggle d-flex align-items-center" type="button" id="pharmacistDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+             
+                <div class="user-info d-flex align-items-center">
+                    <i class="bi bi-person-circle user-icon me-1"></i>
+                    <span>@User.FindFirst("FullName")?.Value</span>
+                    <span class="ms-2 text-muted">(@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
+                </div>
+
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="pharmacistDropdown">
+                <li><a class="dropdown-item" asp-controller="Pharmacist" asp-action="Profile"><i class="fa-solid fa-user-gear me-2"></i>Profile</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                        <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Sidebar Toggle Button -->
+    <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar Panel -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-clinic-medical"></i> Ibhayi Pharmacy</h4>
+            <p>Prescription Management</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a asp-controller="Pharmacist" asp-action="Index"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+            <li><a asp-controller="Dispense" asp-action="Dispense"><i class="fas fa-prescription-bottle-alt"></i> <span>Dispense</span></a></li>
+            <li><a asp-controller="Pharmacist" asp-action="WalkIns"><i class="fas fa-walking"></i> <span>Walk-in</span></a></li>
+            <li><a asp-controller="Pharmacist" asp-action="Prescription"><i class="fas fa-file-prescription"></i> <span>Prescriptions</span></a></li>
+            <li><a asp-controller="Pharmacist" asp-action="Report"><i class="fas fa-chart-bar"></i> <span>Reports</span></a></li>
+            <li><hr></li>
+            <li><a asp-controller="Pharmacist" asp-action="Profile" class="active"><i class="fas fa-user-cog"></i> <span>Profile</span></a></li>
+            <li>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#logoutModal">
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Alert Container for AJAX Messages -->
+        <div id="alertContainer"></div>
+
+        <div class="row">
+            <!-- Profile Card Column -->
+            <div class="col-lg-4 mb-4">
+                <div class="card profile-card">
+                    <div class="profile-header">
+                        <h4>Pharmacist Profile</h4>
+                    </div>
+                    <div class="profile-avatar">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="profile-body text-center">
+                        <h5 id="profileFullName">@Model.PharmacistProfile.Name @Model.PharmacistProfile.Surname</h5>
+                        <p class="text-muted mb-3">(@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</p>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-center gap-3 mb-4">
+                            <button class="btn btn-primary" id="trigger-edit-tab" type="button">
+                                <i class="fas fa-pen me-1"></i> Edit Profile
+                            </button>
+                            <button class="btn btn-outline-secondary">
+                                <i class="fas fa-share-alt"></i>
+                            </button>
+                        </div>
+
+                        <!-- Profile Details -->
+                        <div class="row text-start">
+                            <div class="col-6 mb-3">
+                                <div class="profile-info-label">HCRN</div>
+                                <div class="profile-info-value" id="profileHCRN">@Model.PharmacistProfile.HCRN</div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="profile-info-label">Department</div>
+                                <div class="profile-info-value">Dispensing</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Tabs Column -->
+            <div class="col-lg-8 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <!-- Tabs Navigation -->
+                        <ul class="nav nav-tabs mb-4" id="profileTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">
+                                    <i class="fas fa-info-circle me-1"></i> Overview
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="edit-tab" data-bs-toggle="tab" data-bs-target="#edit" type="button" role="tab">
+                                    <i class="fas fa-user-edit me-1"></i> Edit Profile
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button" role="tab">
+                                    <i class="fas fa-shield-alt me-1"></i> Security
+                                </button>
+                            </li>
+                        </ul>
+
+                        <!-- Tabs Content -->
+                        <div class="tab-content" id="profileTabsContent">
+                            <!-- Overview Tab -->
+                            <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h5 class="profile-section-title">
+                                            <i class="fas fa-info-circle"></i> Personal Information
+                                        </h5>
+
+                                        <div class="profile-info-item">
+                                            <div class="profile-info-label">Full Name</div>
+                                            <div class="profile-info-value" id="overviewFullName">@Model.PharmacistProfile.Name @Model.PharmacistProfile.Surname</div>
+                                        </div>
+
+                                        <div class="profile-info-item">
+                                            <div class="profile-info-label">ID Number</div>
+                                            <div class="profile-info-value" id="overviewIDNumber">@Model.PharmacistProfile.IDNumber</div>
+                                        </div>
+
+                                        <div class="profile-info-item">
+                                            <div class="profile-info-label">HCRN</div>
+                                            <div class="profile-info-value" id="overviewHCRN">@Model.PharmacistProfile.HCRN</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <h5 class="profile-section-title">
+                                            <i class="fas fa-address-card"></i> Contact Information
+                                        </h5>
+
+                                        <div class="profile-info-item">
+                                            <div class="profile-info-label">Email</div>
+                                            <div class="profile-info-value" id="overviewEmail">@Model.PharmacistProfile.Email</div>
+                                        </div>
+
+                                        <div class="profile-info-item">
+                                            <div class="profile-info-label">Phone</div>
+                                            <div class="profile-info-value" id="overviewPhone">@Model.PharmacistProfile.CellphoneNumber</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Edit Profile Tab -->
+                            <div class="tab-pane fade" id="edit" role="tabpanel">
+                                <form id="editProfileForm">
+                                    @Html.AntiForgeryToken()
+
+                                    <!-- Hidden field for PharmacistID -->
+                                    <input type="hidden" id="pharmacistId" value="@Model.PharmacistProfile.PharmacistID" />
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="firstName" class="form-label">First Name</label>
+                                            <input type="text" class="form-control" id="firstName" value="@Model.PharmacistProfile.Name" readonly />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="lastName" class="form-label">Last Name</label>
+                                            <input type="text" class="form-control" id="lastName" value="@Model.PharmacistProfile.Surname" readonly />
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="email" class="form-label">Email</label>
+                                            <input type="email" class="form-control" id="email" value="@Model.PharmacistProfile.Email" required />
+                                            <div class="invalid-feedback">Please enter a valid email address</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="phone" class="form-label">Phone</label>
+                                            <input type="tel" class="form-control" id="phone" value="@Model.PharmacistProfile.CellphoneNumber" required />
+                                            <div class="invalid-feedback">Please enter a valid phone number</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="hcrn" class="form-label">HCRN</label>
+                                            <input type="text" class="form-control" id="hcrn" value="@Model.PharmacistProfile.HCRN" readonly />
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-end mt-4">
+                                        <button type="button" class="btn btn-secondary me-2" onclick="resetEditForm()">Cancel</button>
+                                        <button type="submit" class="btn btn-primary" id="saveProfileBtn">
+                                            <span class="submit-text">Save Changes</span>
+                                            <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Security Tab -->
+                            <div class="tab-pane fade" id="security" role="tabpanel">
+                                <form id="changePasswordForm">
+                                    @Html.AntiForgeryToken()
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6 position-relative">
+                                            <label for="currentPassword" class="form-label">Current Password</label>
+                                            <input type="password" class="form-control" id="currentPassword" required />
+                                            <div class="invalid-feedback">Please enter your current password</div>
+                                            <i class="fas fa-eye password-toggle position-absolute top-50 end-0 translate-middle-y me-3" style="cursor:pointer;"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6 position-relative">
+                                            <label for="newPassword" class="form-label">New Password</label>
+                                            <input type="password" class="form-control" id="newPassword" required />
+                                            <div class="invalid-feedback">Please enter a new password</div>
+                                            <i class="fas fa-eye password-toggle position-absolute top-50 end-0 translate-middle-y me-3" style="cursor:pointer;"></i>
+
+                                            <!-- Password Strength Meter -->
+                                            <div class="password-strength mt-2">
+                                                <div class="progress" style="height: 5px;">
+                                                    <div class="progress-bar" id="passwordStrengthBar" role="progressbar"></div>
+                                                </div>
+                                                <small class="text-muted">Strength: <span id="passwordStrengthText">Weak</span></small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 position-relative">
+                                            <label for="confirmPassword" class="form-label">Confirm Password</label>
+                                            <input type="password" class="form-control" id="confirmPassword" required />
+                                            <div class="invalid-feedback">Please confirm your new password</div>
+                                            <i class="fas fa-eye password-toggle position-absolute top-50 end-0 translate-middle-y me-3" style="cursor:pointer;"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between align-items-center mt-4">
+                                        <div class="forgot-password">
+                                            <a asp-controller="Home" asp-action="ForgotPassword" class="text-primary">
+                                                <i class="fas fa-question-circle me-1"></i> Forgot your password?
+                                            </a>
+                                        </div>
+                                        <div>
+                                            <button type="button" class="btn btn-secondary me-2" onclick="resetPasswordForm()">Cancel</button>
+                                            <button type="submit" class="btn btn-warning" id="changePasswordBtn">
+                                                <span class="submit-text">Change Password</span>
+                                                <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Standard Logout Modal (updated for blue–purple theme) -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-security">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="logoutModalLabel">
+                        <i class="fas fa-shield-alt me-2"></i> Security Logout
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="fas fa-lock text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h5>Confirm Security Logout</h5>
+                    <div class="alert security-alert mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Security Notice:</strong> After logout, back navigation will be disabled.
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary btn-security" id="confirmLogoutBtn">
+                        <i class="fas fa-sign-out-alt me-1"></i> Secure Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        // Global variables to store original form data
+        let originalFormData = {};
+
+        document.addEventListener('DOMContentLoaded', function () {
+             // ✅ Auto-detect base path (works locally and on server)
+    const isLocalhost = window.location.hostname.includes("localhost");
+    const basePath = isLocalhost ? '' : '/grp-04-10';
+
+    // ✅ Ensure login/logout/return URLs use correct base
+    const loginUrl = basePath + '@Url.Action("Login", "Home")';
+    const logoutUrl = basePath + '@Url.Action("Logout", "Home")';
+    const returnUrl = basePath + '@Url.Action("Index", "Home")';
+
+    // ✅ Custom configuration for this page
+    const customBlocker = new BackButtonBlocker({
+        loginUrl: loginUrl,
+        debug: true,
+        enabled: true
+    });
+    customBlocker.init();
+
+    // ✅ Fix logout handler with correct redirect target
+    document.getElementById('customLogoutBtn')?.addEventListener('click', function() {
+        SecurityUtils.submitLogout({
+            logoutUrl: logoutUrl,
+            returnUrl: returnUrl,
+            onSuccess: function() {
+                console.log('Custom logout successful');
+                // Force redirect to correct path (avoid double redirects)
+                window.location.href = returnUrl;
+            },
+            onError: function(error) {
+                console.error('Custom logout failed:', error);
+            }
+        });
+    });
+
+    // ✅ Optional: ensure the login redirect never drops basePath
+    if (window.location.pathname.startsWith('/Home/Login') && !isLocalhost && !window.location.pathname.startsWith('/grp-04-10')) {
+        const correctedUrl = '/grp-04-10' + window.location.pathname + window.location.search;
+        console.warn('Redirecting to corrected login path:', correctedUrl);
+        window.location.replace(correctedUrl);
+    }
+            // Store original form values
+            storeOriginalFormData();
+
+            // =========================
+            // Sidebar Toggle
+            // =========================
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const mainContent = document.getElementById('mainContent');
+
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function () {
+                    sidebar.classList.toggle('collapsed');
+                    const icon = this.querySelector('i');
+                    if (sidebar.classList.contains('collapsed')) {
+                        icon.classList.remove('fa-bars');
+                        icon.classList.add('fa-chevron-right');
+                    } else {
+                        icon.classList.remove('fa-chevron-right');
+                        icon.classList.add('fa-bars');
+                    }
+                    localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+                });
+
+                // Initialize sidebar state
+                if (localStorage.getItem('sidebarCollapsed') === 'true') {
+                    sidebar.classList.add('collapsed');
+                    sidebarToggle.querySelector('i').classList.remove('fa-bars');
+                    sidebarToggle.querySelector('i').classList.add('fa-chevron-right');
+                }
+            }
+
+            // =========================
+            // Tab Navigation
+            // =========================
+            const triggerEditTab = document.getElementById('trigger-edit-tab');
+            if (triggerEditTab) {
+                triggerEditTab.addEventListener('click', function() {
+                    const editTab = document.getElementById('edit-tab');
+                    if (editTab) {
+                        const bsTab = new bootstrap.Tab(editTab);
+                        bsTab.show();
+                    }
+                });
+            }
+
+            // =========================
+            // Password Toggle Visibility
+            // =========================
+            const passwordToggles = document.querySelectorAll('.password-toggle');
+            passwordToggles.forEach(toggle => {
+                toggle.addEventListener('click', function() {
+                    const input = this.parentElement.querySelector('input');
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        this.classList.replace('fa-eye', 'fa-eye-slash');
+                    } else {
+                        input.type = 'password';
+                        this.classList.replace('fa-eye-slash', 'fa-eye');
+                    }
+                });
+            });
+
+            // =========================
+            // Password Strength Meter
+            // =========================
+            const newPasswordInput = document.getElementById('newPassword');
+            const strengthBar = document.getElementById('passwordStrengthBar');
+            const strengthText = document.getElementById('passwordStrengthText');
+
+            if (newPasswordInput && strengthBar && strengthText) {
+                newPasswordInput.addEventListener('input', function() {
+                    const strength = calculatePasswordStrength(this.value);
+                    strengthBar.style.width = strength.percentage + '%';
+                    strengthBar.className = 'progress-bar bg-' + strength.color;
+                    strengthText.textContent = strength.text;
+                    strengthText.className = 'text-' + strength.color;
+                });
+            }
+
+            // =========================
+            // Form Validation
+            // =========================
+            initializeFormValidation();
+
+            // =========================
+            // AJAX Form Submissions
+            // =========================
+
+            // Edit Profile Form
+            const editForm = document.getElementById('editProfileForm');
+            if (editForm) {
+                editForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (validateForm('editProfileForm')) {
+                        submitEditProfile();
+                    }
+                });
+            }
+
+            // Change Password Form
+            const passwordForm = document.getElementById('changePasswordForm');
+            if (passwordForm) {
+                passwordForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (validateForm('changePasswordForm') && validatePasswordMatch()) {
+                        submitChangePassword();
+                    }
+                });
+            }
+        });
+
+        function storeOriginalFormData() {
+            originalFormData = {
+                email: document.getElementById('email')?.value || '',
+                phone: document.getElementById('phone')?.value || ''
+            };
+        }
+
+        function resetEditForm() {
+            document.getElementById('email').value = originalFormData.email;
+            document.getElementById('phone').value = originalFormData.phone;
+            clearValidation('editProfileForm');
+        }
+
+        function resetPasswordForm() {
+            document.getElementById('changePasswordForm').reset();
+            clearValidation('changePasswordForm');
+
+            // Reset password strength meter
+            const strengthBar = document.getElementById('passwordStrengthBar');
+            const strengthText = document.getElementById('passwordStrengthText');
+            if (strengthBar && strengthText) {
+                strengthBar.style.width = '0%';
+                strengthBar.className = 'progress-bar';
+                strengthText.textContent = 'Weak';
+                strengthText.className = 'text-muted';
+            }
+        }
+
+        function initializeFormValidation() {
+            // Add real-time validation
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                const inputs = form.querySelectorAll('input[required]');
+                inputs.forEach(input => {
+                    input.addEventListener('blur', function() {
+                        validateField(this);
+                    });
+                    input.addEventListener('input', function() {
+                        if (this.classList.contains('is-invalid')) {
+                            validateField(this);
+                        }
+                    });
+                });
+            });
+        }
+
+        function validateField(field) {
+            if (field.checkValidity()) {
+                field.classList.remove('is-invalid');
+                field.classList.add('is-valid');
+            } else {
+                field.classList.remove('is-valid');
+                field.classList.add('is-invalid');
+            }
+        }
+
+        function validateForm(formId) {
+            const form = document.getElementById(formId);
+            const inputs = form.querySelectorAll('input[required]');
+            let isValid = true;
+
+            inputs.forEach(input => {
+                if (!input.checkValidity()) {
+                    input.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    input.classList.remove('is-invalid');
+                    input.classList.add('is-valid');
+                }
+            });
+
+            return isValid;
+        }
+
+        function validatePasswordMatch() {
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const confirmInput = document.getElementById('confirmPassword');
+
+            if (newPassword !== confirmPassword) {
+                confirmInput.classList.add('is-invalid');
+                confirmInput.nextElementSibling.textContent = 'Passwords do not match';
+                return false;
+            } else {
+                confirmInput.classList.remove('is-invalid');
+                confirmInput.classList.add('is-valid');
+                return true;
+            }
+        }
+
+        function clearValidation(formId) {
+            const form = document.getElementById(formId);
+            const inputs = form.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.classList.remove('is-valid', 'is-invalid');
+            });
+        }
+
+        function calculatePasswordStrength(password) {
+            let strength = 0;
+            const hasLower = /[a-z]/.test(password);
+            const hasUpper = /[A-Z]/.test(password);
+            const hasNumber = /[0-9]/.test(password);
+            const hasSpecial = /[@@$!%*?&]/.test(password);
+            const length = password.length;
+
+            if (length >= 8) strength += 1;
+            if (length >= 12) strength += 1;
+            if (hasLower) strength += 1;
+            if (hasUpper) strength += 1;
+            if (hasNumber) strength += 1;
+            if (hasSpecial) strength += 1;
+
+            if (strength <= 2) return { percentage: 33, color: 'danger', text: 'Weak' };
+            if (strength <= 4) return { percentage: 66, color: 'warning', text: 'Medium' };
+            return { percentage: 100, color: 'success', text: 'Strong' };
+        }
+
+        function showAlert(message, type) {
+            const alertHtml = `
+                <div class="alert alert-${type} alert-dismissible fade show">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+
+            // Remove existing alerts
+            const existingAlerts = document.querySelectorAll('.alert');
+            existingAlerts.forEach(alert => alert.remove());
+
+            // Add new alert at the top of main content
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.innerHTML = alertHtml;
+
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                const newAlert = document.querySelector('.alert');
+                if (newAlert) {
+                    const bsAlert = new bootstrap.Alert(newAlert);
+                    bsAlert.close();
+                }
+            }, 5000);
+        }
+
+        function showLoading(button, show) {
+            const submitText = button.querySelector('.submit-text');
+            const loadingSpinner = button.querySelector('.spinner-border');
+
+            if (show) {
+                submitText.classList.add('d-none');
+                loadingSpinner.classList.remove('d-none');
+                button.disabled = true;
+            } else {
+                submitText.classList.remove('d-none');
+                loadingSpinner.classList.add('d-none');
+                button.disabled = false;
+            }
+        }
+
+              // AJAX Functions
+        async function submitEditProfile() {
+            const form = document.getElementById('editProfileForm');
+            const submitBtn = document.getElementById('saveProfileBtn');
+
+            showLoading(submitBtn, true);
+
+            // Get all required fields from the page
+            const formData = {
+                PharmacistID: document.getElementById('pharmacistId').value,
+                Email: document.getElementById('email').value,
+                CellphoneNumber: document.getElementById('phone').value,
+                Name: document.getElementById('firstName').value,
+                Surname: document.getElementById('lastName').value,
+                HCRN: document.getElementById('hcrn').value,
+                IDNumber: document.getElementById('overviewIDNumber').textContent // Get from overview tab
+            };
+
+            try {
+                const response = await fetch('@Url.Action("UpdateProfile", "Pharmacist")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    // Update original form data with new values
+                    storeOriginalFormData();
+                    // Update all profile data
+                    updateProfileData(result.data);
+                    // Switch to overview tab after 2 seconds
+                    setTimeout(() => {
+                        document.getElementById('overview-tab').click();
+                    }, 2000);
+                } else {
+                    showAlert(result.message, 'danger');
+                    if (result.errors) {
+                        // Display validation errors
+                        result.errors.forEach(error => {
+                            showAlert(error, 'danger');
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('An error occurred while updating profile.', 'danger');
+            } finally {
+                showLoading(submitBtn, false);
+            }
+        }
+        async function submitChangePassword() {
+            const form = document.getElementById('changePasswordForm');
+            const submitBtn = document.getElementById('changePasswordBtn');
+
+            showLoading(submitBtn, true);
+
+            const formData = {
+                CurrentPassword: document.getElementById('currentPassword').value,
+                NewPassword: document.getElementById('newPassword').value,
+                ConfirmPassword: document.getElementById('confirmPassword').value
+            };
+
+            try {
+                const response = await fetch('@Url.Action("ChangePassword", "Pharmacist")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    resetPasswordForm();
+                    // Switch to overview tab after 2 seconds
+                    setTimeout(() => {
+                        document.getElementById('overview-tab').click();
+                    }, 2000);
+                } else {
+                    showAlert(result.message, 'danger');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('An error occurred while changing password.', 'danger');
+            } finally {
+                showLoading(submitBtn, false);
+            }
+        }
+
+        function updateProfileData(data) {
+            if (data) {
+                // Update overview tab
+                if (data.email) document.getElementById('overviewEmail').textContent = data.email;
+                if (data.phone) document.getElementById('overviewPhone').textContent = data.phone;
+                if (data.name && data.surname) {
+                    document.getElementById('overviewFullName').textContent = `${data.name} ${data.surname}`;
+                    document.getElementById('profileFullName').textContent = `${data.name} ${data.surname}`;
+                }
+                if (data.idNumber) document.getElementById('overviewIDNumber').textContent = data.idNumber;
+                if (data.hcrn) {
+                    document.getElementById('overviewHCRN').textContent = data.hcrn;
+                    document.getElementById('profileHCRN').textContent = data.hcrn;
+                }
+            }
+        }
+
+        // Optional: Load fresh data when switching to overview tab
+        document.getElementById('overview-tab')?.addEventListener('click', function() {
+            loadProfileData();
+        });
+
+        async function loadProfileData() {
+            try {
+                const response = await fetch('@Url.Action("GetProfileData", "Pharmacist")');
+                const result = await response.json();
+
+                if (result.success) {
+                    updateProfileData(result.data);
+                }
+            } catch (error) {
+                console.error('Error loading profile data:', error);
+            }
+        }
+    </script>
+</body>
+</html>

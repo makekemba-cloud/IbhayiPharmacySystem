@@ -1,0 +1,183 @@
+﻿@model IbhayiPharmacy.Data.Models.Customer.ViewModels.CustomerViewModel
+
+@{
+    ViewData["Title"] = "Profile";
+    Layout = "_CustomerLayout";
+}
+
+
+<div class="container py-4">
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <!-- Tabs -->
+            <ul class="nav nav-tabs mb-4" id="profileTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="view-tab" data-bs-toggle="tab" data-bs-target="#viewTab" type="button" role="tab">
+                        <i class="fas fa-eye me-1"></i> View Profile
+                    </button>
+                </li>
+
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="edit-tab" data-bs-toggle="tab" data-bs-target="#editTab" type="button" role="tab">
+                        <i class="fas fa-edit me-1"></i> Edit Profile
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab content -->
+            <div class="tab-content" id="profileTabContent">
+
+                <!-- VIEW PROFILE -->
+                <div class="tab-pane fade show active" id="viewTab" role="tabpanel">
+                    <h4 class="mb-3"><i class="fas fa-user-circle me-2"></i> Profile Info</h4>
+
+                    <div class="card border-0 bg-light">
+                        <div class="card-body">
+
+                            <div class="row mb-2">
+                                <div class="col-md-6">
+                                    <p><strong>Full Name:</strong> @Model.FirstName @Model.LastName</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Email:</strong> @Model.Email</p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <p><strong>ID Number:</strong> @Model.IDNumber</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Cellphone:</strong> @Model.Cellphone</p>
+                                </div>
+                            </div>
+
+                            <hr />
+
+                            <div>
+                                <strong>Allergies:</strong>
+                                @if (Model.Allergies != null && Model.Allergies.Any())
+                                {
+                                    <ul class="mt-2">
+                                        @foreach (var allergy in Model.Allergies)
+                                        {
+                                            <li>@allergy.Ingredient</li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <p class="text-muted mt-2">No allergies recorded.</p>
+                                }
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EDIT PROFILE -->
+                <div class="tab-pane fade" id="editTab" role="tabpanel">
+                    <h4 class="mb-3"><i class="fas fa-edit me-2"></i> Edit Profile</h4>
+
+                    <form method="post" asp-controller="Customer" asp-action="EditProfile">
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label asp-for="FirstName" class="form-label">First Name</label>
+                                <input asp-for="FirstName" class="form-control" required />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="LastName" class="form-label">Last Name</label>
+                                <input asp-for="LastName" class="form-control" required />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="IDNumber" class="form-label">ID Number</label>
+                                <input asp-for="IDNumber" class="form-control" disabled />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Cellphone" class="form-label">Phone</label>
+                                <input asp-for="Cellphone" class="form-control" required />
+                            </div>
+
+                            <div class="col-md-12">
+                                <label asp-for="Email" class="form-label">Email</label>
+                                <input asp-for="Email" type="email" class="form-control" disabled />
+                            </div>
+
+                            <!-- Allergies Dropdown -->
+                            <div class="col-md-12">
+                                <label class="form-label">Allergies</label>
+
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                        Select Allergies
+                                    </button>
+
+                                    <ul class="dropdown-menu p-2" style="max-height: 200px; overflow-y:auto;">
+                                        @{
+                                            var ingredients = TempData["Ingredients"] as IEnumerable<IbhayiPharmacy.Data.Models.Customer.ActiveIngredient>;
+
+                                            if (ingredients != null)
+                                            {
+                                                foreach (var ingredient in ingredients)
+                                                {
+                                                    var checkboxId = $"ingredient_{ingredient.ActiveIngredientID}";
+                                                    <li>
+                                                        <div class="form-check">
+                                                            <input class="form-check-input"
+                                                                   type="checkbox"
+                                                                   id="@checkboxId"
+                                                                   value="@ingredient.ActiveIngredientID"
+                                                                   name="SelectedIngredientIds" />
+
+                                                            <label class="form-check-label" for="@checkboxId">
+                                                                @ingredient.Name
+                                                            </label>
+                                                        </div>
+                                                    </li>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <li class="px-2">No ingredients available</li>
+                                            }
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fas fa-save me-1"></i> Save Changes
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
